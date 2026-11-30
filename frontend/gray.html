@@ -44,7 +44,7 @@
             </canvas>
             <br>
             <button
-            id="color2gray"
+            id="color2grayButton"
             style="margin-top: 8px;">
             Color2Gray
         </button>
@@ -57,11 +57,70 @@
         const uploadButton = document.getElementById("uploadButton");
         const originalCanvas = document.getElementById("originalCanvas");
         const processedCanvas = document.getElementById("processedCanvas");
+        const color2grayButton = document.getElementById("color2grayButton");
         const ctx = originalCanvas.getContext("2d");
+        let selectedImageFile = null;
+        let uploadedFileName = null;
 
+
+        color2grayButton.addEventListener("click", async (event) => {
+            if(uploadedFileName==null){
+                alert("Please upload an image first")
+                return;
+            }
+
+            const response = await fetch("./image/color2gray",{
+                method:"POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({filename:uploadedFileName})
+            });
+
+            if(response.ok == false){
+                alert("Error color2gray processing image " );
+            }
+
+        });
+
+
+        uploadButton.addEventListener("click", async (event) => {
+            console.log(event.target)
+            if(selectedImageFile==null){
+                alert("Please select an image first")
+                return;
+
+            }
+
+            const formData = new FormData();
+            formData.append("file", selectedImageFile);
+
+            try{
+                //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
+                const response = await fetch("./image/upload",{method:"POST",body:formData});
+                const data = await response.json();
+                uploadedFileName = data.filename;
+                if (response.ok == false) {
+                    throw new Error(data.message);
+                }
+
+                alert("file uploaded successfully")
+
+
+
+            }
+            catch(error){
+                console.error("Upload error:", error);
+                alert("Error uploading image: " + error.message);
+            }
+
+
+
+        });
 
         selectImageButton.addEventListener("change", (event) => {
             const file = event.target.files[0];
+            selectedImageFile = file;
             //alert(file.name)
             const previewImage = new Image();
             previewImage.onload = () => {

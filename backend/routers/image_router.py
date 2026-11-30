@@ -14,6 +14,14 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+@router.get("/color2gray")
+
+async   def color2gray():
+    return {"functionName": "color2gray"}
+
+
+
+
 
 @router.post("/upload")
 async def upload_image(file: UploadFile = File(...)):
