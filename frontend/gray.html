@@ -23,7 +23,7 @@
             <br>
             <input
             type="file"
-            id="uploadImage"
+            id="selectImageButton"
             accept="image/*">
             <br>
             <button id="uploadButton" style="margin-top: 8px;">
@@ -53,6 +53,47 @@
     </div>
     
     <script>
+        const selectImageButton = document.getElementById("selectImageButton");
+        const uploadButton = document.getElementById("uploadButton");
+        const originalCanvas = document.getElementById("originalCanvas");
+        const processedCanvas = document.getElementById("processedCanvas");
+        const ctx = originalCanvas.getContext("2d");
+
+
+        selectImageButton.addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            //alert(file.name)
+            const previewImage = new Image();
+            previewImage.onload = () => {
+            // 计算缩放比例
+            const scale = Math.min(
+                originalCanvas.width / previewImage.width,
+                originalCanvas.height / previewImage.height
+            );
+
+            // 计算缩放后的尺寸
+            const width = previewImage.width * scale;
+            const height = previewImage.height * scale;
+
+            // 居中显示
+            const x = (originalCanvas.width - width) / 2;
+            const y = (originalCanvas.height - height) / 2;
+
+            // 绘制图片
+            ctx.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+
+            ctx.drawImage(
+                previewImage,
+                x,
+                y,
+                width,
+                height
+            );
+            }
+            previewImage.src = URL.createObjectURL(file);
+
+        });
+
 
         async function getMessage() {
 
