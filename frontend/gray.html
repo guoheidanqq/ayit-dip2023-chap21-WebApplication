@@ -60,11 +60,11 @@
         const color2grayButton = document.getElementById("color2grayButton");
         const ctx = originalCanvas.getContext("2d");
         let selectedImageFile = null;
-        let uploadedFileName = null;
+        let uploadedFileNameInServer = null;
 
 
         color2grayButton.addEventListener("click", async (event) => {
-            if(uploadedFileName==null){
+            if(uploadedFileNameInServer==null){
                 alert("Please upload an image first")
                 return;
             }
@@ -74,9 +74,11 @@
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({filename:uploadedFileName})
+                body: JSON.stringify({filenName:uploadedFileNameInServer})
             });
-
+            if(response.ok == true){
+                alert(uploadedFileNameInServer + " file name in server ");
+            }
             if(response.ok == false){
                 alert("Error color2gray processing image " );
             }
@@ -99,7 +101,7 @@
                 //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
                 const response = await fetch("./image/upload",{method:"POST",body:formData});
                 const data = await response.json();
-                uploadedFileName = data.filename;
+                uploadedFileNameInServer = data.filename;
                 if (response.ok == false) {
                     throw new Error(data.message);
                 }

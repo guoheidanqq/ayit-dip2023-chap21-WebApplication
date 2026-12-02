@@ -1,6 +1,12 @@
+
 from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import Body
 from pathlib import Path
+from io import BytesIO
+from fastapi.responses import StreamingResponse
 import uuid
+import cv2
+
 
 router = APIRouter(
     prefix="/api/image",
@@ -16,8 +22,22 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 @router.get("/color2gray")
 
-async   def color2gray():
-    return {"functionName": "color2gray"}
+async   def color2gray(fileName:str=Body(..., embed=True)):
+    filePath = UPLOAD_DIR / fileName
+    img = cv2.imread(str(filePath))
+    gray = cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
+    success,encodedImage = cv2.imencode(".jpg",gray)
+    if success == False:
+        raise HTTPException(
+            status_code=400,
+            detail="Failed to encode image"
+        )
+    
+    response = StreamingResponse(
+        BytesIO(encodedImage.tobytes()),
+        media_type="image/jpeg"
+    )
+    return response
 
 
 
