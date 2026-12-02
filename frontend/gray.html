@@ -58,7 +58,8 @@
         const originalCanvas = document.getElementById("originalCanvas");
         const processedCanvas = document.getElementById("processedCanvas");
         const color2grayButton = document.getElementById("color2grayButton");
-        const ctx = originalCanvas.getContext("2d");
+        const ctxOriginal = originalCanvas.getContext("2d");
+        const ctxProcessed = processedCanvas.getContext("2d");
         let selectedImageFile = null;
         let uploadedFileNameInServer = null;
 
@@ -74,7 +75,7 @@
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({filenName:uploadedFileNameInServer})
+                body: JSON.stringify({fileName:uploadedFileNameInServer})
             });
             if(response.ok == true){
                 alert(uploadedFileNameInServer + " file name in server ");
@@ -82,6 +83,25 @@
             if(response.ok == false){
                 alert("Error color2gray processing image " );
             }
+            const blob = await response.blob();
+            const imageUrl = URL.createObjectURL(blob);
+            const image = new Image();
+            ctxProcessed.clearRect(0, 0, processedCanvas.width, processedCanvas.height);
+            image.onload = ()=>{
+               
+                const scale = Math.min(processedCanvas.width / image.width, processedCanvas.height / image.height)
+                const height = image.height * scale;
+                const width = image.width * scale;
+                const centerX = (processedCanvas.width - width) / 2;
+                const centerY = (processedCanvas.height - height) / 2;
+
+                
+                ctxProcessed.drawImage(image, centerX, centerY,width,height);
+                // URL.revokeObjectURL(imageUrl);
+                
+            };
+            image.src = imageUrl;
+
 
         });
 
@@ -141,9 +161,9 @@
             const y = (originalCanvas.height - height) / 2;
 
             // 绘制图片
-            ctx.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+            ctxOriginal.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
 
-            ctx.drawImage(
+            ctxOriginal.drawImage(
                 previewImage,
                 x,
                 y,
