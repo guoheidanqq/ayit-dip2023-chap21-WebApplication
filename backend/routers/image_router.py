@@ -13,11 +13,13 @@ router = APIRouter(
     tags=["Image"]
 )
 
+
+
 # 项目根目录
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 # 用户上传目录
-UPLOAD_DIR = BASE_DIR / "uploads"
+UPLOAD_DIR = BASE_DIR / "uploads/images"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 @router.post("/color2gray")

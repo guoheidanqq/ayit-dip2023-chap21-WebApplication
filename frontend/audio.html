@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Viewer - DIPWeb</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 250px;
+            border: 1px solid #ccc;
+            background-color: #fafafa;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background-color: #2878d0;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #1b5fa8;
+        }
+
+        button:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+        }
+
+        #fileName {
+            color: #555;
+            font-size: 14px;
+        }
+
+        #audioFileSelect {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Audio Viewer</h2>
+
+        <!-- Waveform Canvas -->
+        <canvas id="audioCanvas" width="1000" height="250">
+            Your browser does not support Canvas.
+        </canvas>
+
+        <!-- Audio Controls -->
+        <div class="controls">
+
+            <!-- Upload Button -->
+            <button type="button" id="uploadButton">
+                Upload WAV
+            </button>
+
+            <!-- Hidden File Input -->
+            <input
+                type="file"
+                id="audioFileSelect"
+                accept=".wav,audio/wav"
+            >
+
+            <!-- Play Button -->
+            <button type="button" id="playButton" disabled>
+                Play
+            </button>
+
+            <!-- File Name -->
+            <span id="fileName">
+                No audio file selected
+            </span>
+
+        </div>
+
+        <!-- Audio Player -->
+        <audio id="audioPlayer"></audio>
+
+    </div>
+
+    <script>
+
+        // DOM Elements
+        const uploadButton = document.getElementById("uploadButton");
+        const audioFileSelect = document.getElementById("audioFileSelect");
+        const audioPlayer = document.getElementById("audioPlayer");
+        const playButton = document.getElementById("playButton");
+        const fileName = document.getElementById("fileName");
+
+        const canvas = document.getElementById("audioCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let audioURL = null;
+
+
+        // Draw Canvas
+        function drawCanvas() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#fafafa";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Center Line
+            ctx.strokeStyle = "#cccccc";
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+        }
+
+
+        // Initialize Canvas
+        drawCanvas();
+
+
+        // Upload Button Click
+        uploadButton.addEventListener("click", function () {
+            audioFileSelect.click();
+        });
+
+
+        // WAV File Selection
+        audioFileSelect.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            // Release previous audio URL
+            if (audioURL) {
+                URL.revokeObjectURL(audioURL);
+            }
+
+            // Create audio URL
+            audioURL = URL.createObjectURL(file);
+
+            // Load audio
+            audioPlayer.src = audioURL;
+            audioPlayer.load();
+
+            // Update UI
+            fileName.textContent = file.name;
+            playButton.disabled = false;
+
+            // Reset button
+            playButton.textContent = "Play";
+        });
+
+
+        // Play / Pause
+        playButton.addEventListener("click", function () {
+
+            if (!audioPlayer.src) {
+                return;
+            }
+
+            if (audioPlayer.paused) {
+                audioPlayer.play().catch(error => {
+                    console.error("Audio playback failed:", error);
+                });
+            } else {
+                audioPlayer.pause();
+            }
+        });
+
+
+        // Audio Events
+        audioPlayer.addEventListener("play", function () {
+            playButton.textContent = "Pause";
+        });
+
+        audioPlayer.addEventListener("pause", function () {
+            playButton.textContent = "Play";
+        });
+
+        audioPlayer.addEventListener("ended", function () {
+            playButton.textContent = "Play";
+        });
+
+
+        // Release URL when leaving page
+        window.addEventListener("beforeunload", function () {
+
+            if (audioURL) {
+                URL.revokeObjectURL(audioURL);
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

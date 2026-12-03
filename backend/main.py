@@ -36,6 +36,11 @@ app.mount(
 # 注册图像路由
 app.include_router(image_router)
 
+@app.get("/api/audio")
+def audioHtmlResponse():
+    audioFileResponse = FileResponse(FRONTEND_DIR / "audio.html")
+    return audioFileResponse
+
 # 测试 API
 @app.get("/api/hello")
 def hello():
