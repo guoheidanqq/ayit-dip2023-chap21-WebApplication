@@ -53,6 +53,11 @@ def hello():
 @app.get("/api/gray")
 def gray():
     grayFileResponse = FileResponse(FRONTEND_DIR / "gray.html")
+    gray_path = FRONTEND_DIR / "gray.html"
+    print("读取文件：", gray_path)
+    print("文件是否存在：", gray_path.exists())
+    print("文件内容：")
+    print(gray_path.read_text(encoding="utf-8"))
     return grayFileResponse
 
 # 返回网页

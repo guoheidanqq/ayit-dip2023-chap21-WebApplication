@@ -31,6 +31,9 @@
             display: flex;
             gap: 30px;
         }
+        #canvasArea[hidden] {
+            display: none;
+        }
 
         #canvasArea > div {
             text-align: center;
@@ -72,7 +75,7 @@
         </div>
         
         
-        <div id="canvasArea">
+        <div id="canvasArea" hidden>
             <div>
                 <h3>Original Image</h3>
                 <canvas id="originalCanvas"
@@ -94,6 +97,16 @@
     </main>
 
     <script>
+        const originalCanvas = document.getElementById("originalCanvas");
+        const processedCanvas = document.getElementById("processedCanvas");
+        const ctxOriginal = originalCanvas.getContext("2d");
+        const ctxProcessed = processedCanvas.getContext("2d");
+        const mainContent = document.getElementById("mainContent");
+        const canvasArea = document.getElementById("canvasArea");
+
+
+        const navLinks = document.querySelectorAll("[data-page]");
+
         function initGrayPage(){
         const selectImageButton = document.getElementById("selectImageButton");
         const uploadButton = document.getElementById("uploadButton");
@@ -159,7 +172,7 @@
 
             try{
                 //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
-                const response = await fetch("./image/upload",{method:"POST",body:formData});
+                const response = await fetch("./api/image/upload",{method:"POST",body:formData});
                 const data = await response.json();
                 uploadedFileNameInServer = data.filename;
                 if (response.ok == false) {
@@ -212,17 +225,13 @@
             );
             }
             previewImage.src = URL.createObjectURL(file);
+            previewImage.onerror = (error) => {
+                console.error("Image loading failed:", error);
+            };
 
         });
 
         }
-        const originalCanvas = document.getElementById("originalCanvas");
-        const processedCanvas = document.getElementById("processedCanvas");
-        const ctxOriginal = originalCanvas.getContext("2d");
-        const ctxProcessed = processedCanvas.getContext("2d");
-        const mainContent = document.getElementById("mainContent");
-
-        const navLinks = document.querySelectorAll("[data-page]");
 
         navLinks.forEach(link => {
 
@@ -238,6 +247,7 @@
                         <h1>Hello, DIPWeb!</h1>
                         <p>数字图像处理教学平台</p>
                     `;
+                    canvasArea.hidden = false;
 
                 }
 
@@ -247,6 +257,7 @@
                         <h1>Color 2 Gray</h1>
                         <p>图像处理页面</p>
                     `;
+                    canvasArea.hidden = false;
                     const response = await fetch("./api/gray");
                     const html = await response.text();
                     mainContent.innerHTML = mainContent.innerHTML +  html;
@@ -261,6 +272,7 @@
                         <h1>Audio Processing</h1>
                         <p>音频处理页面</p>
                     `;
+                    canvasArea.hidden = false;
 
                 }
 
