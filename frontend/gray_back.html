@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIPWeb</title>
+</head>
+<body>
+
+    <h1>Hello, DIPWeb!</h1>
+    <p id="result">color 2 gray</p>    
+    <div style="display: flex; gap: 20px;">
+
+        <!-- 原始图像 -->
+        <div>
+            <h3>Original Image</h3>
+            <canvas id="originalCanvas"
+                width="512"
+                height="512"
+                style="border: 2px solid red;">
+            </canvas>
+            <br>
+            <input
+            type="file"
+            id="selectImageButton"
+            accept="image/*">
+            <br>
+            <button id="uploadButton" style="margin-top: 8px;">
+                Upload
+            </button>
+            
+        </div>
+        
+
+    
+        <!-- 处理后的图像 -->
+        <div>
+            <h3>Processed Image</h3>
+            <canvas id="processedCanvas"
+                width="512"
+                height="512"
+                style="border: 2px solid blue;">
+            </canvas>
+            <br>
+            <button
+            id="color2grayButton"
+            style="margin-top: 8px;">
+            Color2Gray
+        </button>
+        </div>
+    
+    </div>
+    
+    <script>
+        const selectImageButton = document.getElementById("selectImageButton");
+        const uploadButton = document.getElementById("uploadButton");
+        const originalCanvas = document.getElementById("originalCanvas");
+        const processedCanvas = document.getElementById("processedCanvas");
+        const color2grayButton = document.getElementById("color2grayButton");
+        const ctxOriginal = originalCanvas.getContext("2d");
+        const ctxProcessed = processedCanvas.getContext("2d");
+        let selectedImageFile = null;
+        let uploadedFileNameInServer = null;
+
+
+        color2grayButton.addEventListener("click", async (event) => {
+            if(uploadedFileNameInServer==null){
+                alert("Please upload an image first")
+                return;
+            }
+
+            const response = await fetch("./image/color2gray",{
+                method:"POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({fileName:uploadedFileNameInServer})
+            });
+            if(response.ok == true){
+                alert(uploadedFileNameInServer + " file name in server ");
+            }
+            if(response.ok == false){
+                alert("Error color2gray processing image " );
+            }
+            const blob = await response.blob();
+            const imageUrl = URL.createObjectURL(blob);
+            const image = new Image();
+            ctxProcessed.clearRect(0, 0, processedCanvas.width, processedCanvas.height);
+            image.onload = ()=>{
+               
+                const scale = Math.min(processedCanvas.width / image.width, processedCanvas.height / image.height)
+                const height = image.height * scale;
+                const width = image.width * scale;
+                const centerX = (processedCanvas.width - width) / 2;
+                const centerY = (processedCanvas.height - height) / 2;
+
+                
+                ctxProcessed.drawImage(image, centerX, centerY,width,height);
+                // URL.revokeObjectURL(imageUrl);
+                
+            };
+            image.src = imageUrl;
+
+
+        });
+
+
+        uploadButton.addEventListener("click", async (event) => {
+            console.log(event.target)
+            if(selectedImageFile==null){
+                alert("Please select an image first")
+                return;
+
+            }
+
+            const formData = new FormData();
+            formData.append("file", selectedImageFile);
+
+            try{
+                //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
+                const response = await fetch("./image/upload",{method:"POST",body:formData});
+                const data = await response.json();
+                uploadedFileNameInServer = data.filename;
+                if (response.ok == false) {
+                    throw new Error(data.message);
+                }
+
+                alert("file uploaded successfully")
+
+
+
+            }
+            catch(error){
+                console.error("Upload error:", error);
+                alert("Error uploading image: " + error.message);
+            }
+
+
+
+        });
+
+        selectImageButton.addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            selectedImageFile = file;
+            //alert(file.name)
+            const previewImage = new Image();
+            previewImage.onload = () => {
+            // 计算缩放比例
+            const scale = Math.min(
+                originalCanvas.width / previewImage.width,
+                originalCanvas.height / previewImage.height
+            );
+
+            // 计算缩放后的尺寸
+            const width = previewImage.width * scale;
+            const height = previewImage.height * scale;
+
+            // 居中显示
+            const x = (originalCanvas.width - width) / 2;
+            const y = (originalCanvas.height - height) / 2;
+
+            // 绘制图片
+            ctxOriginal.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+
+            ctxOriginal.drawImage(
+                previewImage,
+                x,
+                y,
+                width,
+                height
+            );
+            }
+            previewImage.src = URL.createObjectURL(file);
+
+        });
+
+
+        async function getMessage() {
+
+            const response = await fetch("/api/gray");
+
+            const data = await response.json();
+
+            document.getElementById("result").innerText =
+                data.message;
+        }
+    </script>
+
+</body>
+</html>
