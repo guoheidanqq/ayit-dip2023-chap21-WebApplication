@@ -52,8 +52,14 @@ def hello():
 # 测试 API
 @app.get("/api/gray")
 def gray():
-    grayFileResponse = FileResponse(FRONTEND_DIR / "gray.html")
+    
     gray_path = FRONTEND_DIR / "gray.html"
+    grayFileResponse = FileResponse(gray_path,
+                                    headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        });
     print("读取文件：", gray_path)
     print("文件是否存在：", gray_path.exists())
     print("文件内容：")

@@ -73,7 +73,7 @@
     
             <p id="result">等待连接...</p>
         </div>
-        
+
         <div id="canvasArea" hidden>
             <div>
                 <h3>Original Image</h3>
@@ -259,9 +259,12 @@
                         <p>图像处理页面</p>
                     `;
                     canvasArea.hidden = false;
-                    const response = await fetch("./api/gray");
+                    const response = await fetch("./api/gray", 
+                              { method: "GET",
+                                cache: "no-store"});
                     const html = await response.text();
-                    mainContent.innerHTML = mainContent.innerHTML +  html;
+                   // mainContent.innerHTML = mainContent.innerHTML +  html;
+                    mainContent.insertAdjacentHTML("beforeend", html);
                     initGrayPage();
                     console.log(html);
 
