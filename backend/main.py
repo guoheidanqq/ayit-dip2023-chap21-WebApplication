@@ -52,7 +52,13 @@ def audioHtmlResponse():
 
 @app.get("/api/files")
 def filesHtmlResponse():
-    filesPageFileResponse = FileResponse(FRONTEND_DIR / "files.html")
+    filesPath = FRONTEND_DIR / "files"
+    filesPageFileResponse = FileResponse(filesPath,
+                                    headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        })
     return filesPageFileResponse
 
 # 测试 API
