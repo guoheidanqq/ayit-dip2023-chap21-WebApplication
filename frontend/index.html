@@ -280,6 +280,18 @@
                     canvasArea.hidden = false;
 
                 }
+                else if (page === "files") {
+                    mainContent.innerHTML = `
+                        <h1>Files</h1>
+                        <p>文件处理</p>
+                    `;
+                    const response = await fetch("./api/files", 
+                              { method: "GET",
+                                cache: "no-store"});
+                    const html = await response.text(); 
+                    mainContent.innerHTML = mainContent.innerHTML +  html;
+                    canvasArea.hidden = true;
+                }
 
             });
 

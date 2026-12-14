@@ -1,0 +1,59 @@
+
+<div id="filePage" class="page">
+
+    <h1>文件管理</h1>
+
+    <p>请选择图像来源</p>
+
+    <div class="file-options">
+
+        <!-- 本地文件 -->
+        <section class="file-option">
+
+            <div class="file-icon">📁</div>
+
+            <h2>打开本地文件</h2>
+
+            <p>从本地计算机导入图像</p>
+
+            <button id="openLocalButton">
+                选择本地文件
+            </button>
+
+            <input
+                type="file"
+                id="localFileInput"
+                accept="image/*"
+                hidden
+            >
+
+        </section>
+
+        <!-- 网络示例图 -->
+        <section class="file-option">
+
+            <div class="file-icon">🖼️</div>
+
+            <h2>网络示例图</h2>
+
+            <p>使用平台提供的教学示例图像</p>
+
+            <button id="openSamplesButton">
+                浏览示例图
+            </button>
+
+        </section>
+
+    </div>
+
+    <!-- 示例图像区域 -->
+    <section id="sampleGallery" hidden>
+
+        <h2>示例图像库</h2>
+
+        <div id="sampleImageList">
+        </div>
+
+    </section>
+
+</div>
