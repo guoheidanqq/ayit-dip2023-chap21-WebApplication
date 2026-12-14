@@ -285,12 +285,13 @@
                         <h1>Files</h1>
                         <p>文件处理</p>
                     `;
+                    canvasArea.hidden = true;
                     const response = await fetch("./api/files", 
                               { method: "GET",
                                 cache: "no-store"});
                     const html = await response.text(); 
                     mainContent.innerHTML = mainContent.innerHTML +  html;
-                    canvasArea.hidden = true;
+                   
                 }
 
             });

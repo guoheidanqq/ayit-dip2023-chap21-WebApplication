@@ -52,7 +52,7 @@ def audioHtmlResponse():
 
 @app.get("/api/files")
 def filesHtmlResponse():
-    filesPath = FRONTEND_DIR / "files"
+    filesPath = FRONTEND_DIR / "files.html"
     filesPageFileResponse = FileResponse(filesPath,
                                     headers={
             "Cache-Control": "no-store, no-cache, must-revalidate",
