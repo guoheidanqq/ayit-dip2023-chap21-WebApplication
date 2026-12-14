@@ -51,7 +51,7 @@ def audioHtmlResponse():
 
 
 @app.get("/api/files")
-def audioHtmlResponse():
+def filesHtmlResponse():
     filesPageFileResponse = FileResponse(FRONTEND_DIR / "files.html")
     return filesPageFileResponse
 
