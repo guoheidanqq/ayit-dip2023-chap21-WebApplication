@@ -20,6 +20,7 @@ export  class GrayPage{
        const color2grayButton = document.getElementById("color2grayButton");
        
        selectImageButton.addEventListener("change", (event) => {
+        console.log("change event triggered");
         const file = event.target.files[0];
         this.selectedImageFile = file;
         alert(file.name)
@@ -36,11 +37,11 @@ export  class GrayPage{
         const height = previewImage.height * scale;
 
         // 居中显示
-        const x = (originalCanvas.width - width) / 2;
-        const y = (originalCanvas.height - height) / 2;
+        const x = (this.originalCanvas.width - width) / 2;
+        const y = (this.originalCanvas.height - height) / 2;
 
         // 绘制图片
-        this.ctxOriginal.clearRect(0, 0, originalCanvas.width, originalCanvas.height);
+        this.ctxOriginal.clearRect(0, 0, this.originalCanvas.width, this.originalCanvas.height);
 
         this.ctxOriginal.drawImage(
             previewImage,
