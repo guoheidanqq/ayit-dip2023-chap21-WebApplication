@@ -3,5 +3,8 @@
  * DIPWeb
  * Application Entry Point
  */
+import { createApplication } from "./container.js";
 
-console.log("DIPWeb application starting...");
+const app = createApplication();
+app.start()
+
