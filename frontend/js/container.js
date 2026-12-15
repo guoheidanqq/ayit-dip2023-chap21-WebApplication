@@ -80,8 +80,6 @@ export  function  createApplication(){
                     else if (page === "gray") {
     
                         await this.showGrayPage();
-                        const grayPage = new GrayPage({originalCanvas,processedCanvas});
-                        grayPage.loadJS(mainContent)
     
                     }
     
