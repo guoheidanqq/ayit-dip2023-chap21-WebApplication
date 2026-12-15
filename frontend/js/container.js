@@ -1,3 +1,4 @@
+import { GrayPage } from "./pages/GrayPage.js";
 export  function  createApplication(){
     const originalCanvas = document.getElementById("originalCanvas");
     const processedCanvas = document.getElementById("processedCanvas");
@@ -78,6 +79,8 @@ export  function  createApplication(){
                     else if (page === "gray") {
     
                         await this.showGrayPage();
+                        const grayPage = new GrayPage({originalCanvas,processedCanvas});
+                        grayPage.loadJS(mainContent)
     
                     }
     
