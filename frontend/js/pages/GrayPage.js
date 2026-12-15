@@ -15,16 +15,89 @@ export  class GrayPage{
     loadJS(mainContent){
        console.log(" gray page js loaded");
 
-      //const selectImageButton = document.getElementById("selectImageButton");
+       const selectImageButton = document.getElementById("selectImageButton");
        const uploadButton = document.getElementById("uploadButton");
 
        const color2grayButton = document.getElementById("color2grayButton");       
 
-       const selectImageButton =
-       mainContent.querySelector("#selectImageButton");
+       //const selectImageButton = mainContent.querySelector("#selectImageButton");
+
+       uploadButton.addEventListener("click", async (event) => {
+        console.log(event.target)
+        if(this.selectedImageFile==null){
+            alert("Please select an image first")
+            return;
+
+        }
+
+        const formData = new FormData();
+        formData.append("file", this.selectedImageFile);
+
+        try{
+            //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
+            const response = await fetch("./api/image/upload",{method:"POST",body:formData});
+            const data = await response.json();
+            this.uploadedFileNameInServer = data.filename;
+            if (response.ok == false) {
+                throw new Error(data.message);
+            }
+
+            alert("file uploaded successfully")
 
 
 
+        }
+        catch(error){
+            console.error("Upload error:", error);
+            alert("Error uploading image: " + error.message);
+        }
+
+
+
+    });
+
+
+
+    color2grayButton.addEventListener("click", async (event) => {
+        if(this.uploadedFileNameInServer==null){
+            alert("Please upload an image first")
+            return;
+        }
+
+        const response = await fetch("./api/image/color2gray",{
+            method:"POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({fileName:this.uploadedFileNameInServer})
+        });
+        if(response.ok == true){
+            alert(this.uploadedFileNameInServer + " file name in server ");
+        }
+        if(response.ok == false){
+            alert("Error color2gray processing image " );
+        }
+        const blob = await response.blob();
+        const imageUrl = URL.createObjectURL(blob);
+        const image = new Image();
+        this.ctxProcessed.clearRect(0, 0, this.processedCanvas.width, this.processedCanvas.height);
+        image.onload = ()=>{
+            
+            const scale = Math.min(this.processedCanvas.width / image.width, this.processedCanvas.height / image.height)
+            const height = image.height * scale;
+            const width = image.width * scale;
+            const centerX = (this.processedCanvas.width - width) / 2;
+            const centerY = (this.processedCanvas.height - height) / 2;
+
+            
+            this.ctxProcessed.drawImage(image, centerX, centerY,width,height);
+            // URL.revokeObjectURL(imageUrl);
+            
+        };
+        image.src = imageUrl;
+
+
+    });    
 
        selectImageButton.addEventListener("change", (event) => {
         console.log("change event triggered");

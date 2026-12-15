@@ -122,81 +122,10 @@
         let uploadedFileNameInServer = null;
 
 
-        color2grayButton.addEventListener("click", async (event) => {
-            if(uploadedFileNameInServer==null){
-                alert("Please upload an image first")
-                return;
-            }
-
-            const response = await fetch("./api/image/color2gray",{
-                method:"POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({fileName:uploadedFileNameInServer})
-            });
-            if(response.ok == true){
-                alert(uploadedFileNameInServer + " file name in server ");
-            }
-            if(response.ok == false){
-                alert("Error color2gray processing image " );
-            }
-            const blob = await response.blob();
-            const imageUrl = URL.createObjectURL(blob);
-            const image = new Image();
-            ctxProcessed.clearRect(0, 0, processedCanvas.width, processedCanvas.height);
-            image.onload = ()=>{
-                
-                const scale = Math.min(processedCanvas.width / image.width, processedCanvas.height / image.height)
-                const height = image.height * scale;
-                const width = image.width * scale;
-                const centerX = (processedCanvas.width - width) / 2;
-                const centerY = (processedCanvas.height - height) / 2;
-
-                
-                ctxProcessed.drawImage(image, centerX, centerY,width,height);
-                // URL.revokeObjectURL(imageUrl);
-                
-            };
-            image.src = imageUrl;
+        
 
 
-        });
-
-
-        uploadButton.addEventListener("click", async (event) => {
-            console.log(event.target)
-            if(selectedImageFile==null){
-                alert("Please select an image first")
-                return;
-
-            }
-
-            const formData = new FormData();
-            formData.append("file", selectedImageFile);
-
-            try{
-                //apiName = "https://aistudio.baidu.com/bj-cpu-01/user/2563417/10923011/api_serving/8000/api/image/upload"
-                const response = await fetch("./api/image/upload",{method:"POST",body:formData});
-                const data = await response.json();
-                uploadedFileNameInServer = data.filename;
-                if (response.ok == false) {
-                    throw new Error(data.message);
-                }
-
-                alert("file uploaded successfully")
-
-
-
-            }
-            catch(error){
-                console.error("Upload error:", error);
-                alert("Error uploading image: " + error.message);
-            }
-
-
-
-        });
+        
 
         
     }
