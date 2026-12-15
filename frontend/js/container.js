@@ -5,14 +5,95 @@ export  function  createApplication(){
     const ctxProcessed = processedCanvas.getContext("2d");
     const mainContent = document.getElementById("mainContent");
     const canvasArea = document.getElementById("canvasArea");
-
-
     const navLinks = document.querySelectorAll("[data-page]");
 
 
     const app = {
         start: function(){
             console.log('Starting application...');
+            this.registerNavLinks();
+        },
+        async showHomePage(){
+            mainContent.innerHTML = `
+            <h1>Hello, DIPWeb!</h1>
+            <p>数字图像处理教学平台</p>
+        `;
+        canvasArea.hidden = false;
+        }
+        ,
+        async showAudioPage(){
+            mainContent.innerHTML = `
+            <h1>Audio Processing</h1>
+            <p>音频处理页面</p>
+        `;
+        canvasArea.hidden = false;
+        },
+        async  showGrayPage(){
+            mainContent.innerHTML = `
+            <h1>Color 2 Gray</h1>
+            <p>图像处理页面</p>
+        `;
+        canvasArea.hidden = false;
+        const response = await fetch("./api/gray", 
+                  { method: "GET",
+                    cache: "no-store"});
+        const html = await response.text();
+       // mainContent.innerHTML = mainContent.innerHTML +  html;
+        mainContent.insertAdjacentHTML("beforeend", html);
+        //initGrayPage();
+        console.log(html);
+       
+        }
+        ,
+        async showFilesPage(){
+            mainContent.innerHTML = `
+            <h1>Files</h1>
+            <p>文件处理</p>
+        `;
+        canvasArea.hidden = true;
+        const response = await fetch("./api/files", 
+                  { method: "GET",
+                    cache: "no-store"});
+        const html = await response.text(); 
+        mainContent.innerHTML = mainContent.innerHTML +  html;
+       
+        }
+        ,
+        registerNavLinks: function(){
+
+            navLinks.forEach(link => {
+
+                link.addEventListener("click", async event => {
+    
+                    event.preventDefault();
+    
+                    const page = link.dataset.page;
+    
+                    if (page === "home") {
+    
+                        this.showHomePage();
+    
+                    }
+    
+                    else if (page === "gray") {
+    
+                        await this.showGrayPage();
+    
+                    }
+    
+                    else if (page === "audio") {
+    
+                        await this.showAudioPage()
+    
+                    }
+                    else if (page === "files") {
+                        await this.showFilesPage();
+
+                    }
+    
+                });
+    
+            });    
         }
 
         
