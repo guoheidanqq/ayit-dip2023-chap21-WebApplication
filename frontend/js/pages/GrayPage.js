@@ -14,11 +14,18 @@ export  class GrayPage{
     }
     loadJS(mainContent){
        console.log(" gray page js loaded");
-       const selectImageButton = document.getElementById("selectImageButton");
+
+      //const selectImageButton = document.getElementById("selectImageButton");
        const uploadButton = document.getElementById("uploadButton");
 
-       const color2grayButton = document.getElementById("color2grayButton");
-       
+       const color2grayButton = document.getElementById("color2grayButton");       
+
+       const selectImageButton =
+       mainContent.querySelector("#selectImageButton");
+
+
+
+
        selectImageButton.addEventListener("change", (event) => {
         console.log("change event triggered");
         const file = event.target.files[0];
