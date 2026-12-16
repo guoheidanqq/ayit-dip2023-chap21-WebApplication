@@ -29,7 +29,7 @@ export class ImageDocument extends Document{
           );
   
           // 5. 创建 ImageDocument
-          return new ImageDocument(file.name, imageData);
+          return new ImageDocument(fileName.name, imageData);
 
     }
 

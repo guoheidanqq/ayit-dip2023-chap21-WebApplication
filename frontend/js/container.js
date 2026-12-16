@@ -44,7 +44,7 @@ export  function  createApplication(){
        // mainContent.innerHTML = mainContent.innerHTML +  html;
         mainContent.insertAdjacentHTML("beforeend", html);
         //initGrayPage();
-        const grayPage = new GrayPage({originalCanvas,processedCanvas});
+        const grayPage = new GrayPage({workSpace,originalCanvas,processedCanvas});
         grayPage.loadJS(mainContent);
        
         }

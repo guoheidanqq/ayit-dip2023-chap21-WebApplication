@@ -7,6 +7,7 @@ export  class GrayPage{
         this.processedCanvas = options.processedCanvas;
         this.ctxOriginal = this.originalCanvas.getContext('2d');
         this.ctxProcessed = this.processedCanvas.getContext('2d');
+        this.workSpace = options.workSpace;
         this.selectedImageFile = null;
         this.uploadedFileNameInServer = null;
 
