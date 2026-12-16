@@ -1,4 +1,4 @@
-import { ImageDocument } from "../documents/ImageDocument"; 
+import { ImageDocument } from "../documents/ImageDocument.js"; 
 
 export  class GrayPage{
 
@@ -169,5 +169,7 @@ export  class GrayPage{
     */
 
     }
+
+}
        
-    }
+
