@@ -8,7 +8,7 @@ export class ImageDocument extends Document{
 
     static async fromFileName(fileName){
           // 1. 读取并解码图片
-          const bitmap = await createImageBitmap(file);
+          const bitmap = await createImageBitmap(fileName);
 
           // 2. 创建临时 Canvas
           const canvas = document.createElement('canvas');

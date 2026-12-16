@@ -99,13 +99,32 @@ export  class GrayPage{
 
     });    
 
-       selectImageButton.addEventListener("change", (event) => {
+       selectImageButton.addEventListener("change", async (event) => {
         console.log("change event triggered");
         const file = event.target.files[0];
         this.selectedImageFile = file;
-        imageDocument = ImageDocument.fromFile(this.selectedImageFile);
-        this.workSapce.activateDocument = imageDocument;
-        alert(file.name)
+        console.log("2. Selected file:", file);
+        const imageDocument = await ImageDocument.fromFile(this.selectedImageFile);
+        this.workSpace.activateDocument = imageDocument;
+        console.log("hello workspace");
+            // 检查创建结果
+        console.log("ImageDocument:", imageDocument);
+
+        console.log(
+            "Is ImageDocument:",
+            imageDocument instanceof ImageDocument
+        );
+
+        console.log("Name:", imageDocument.name);
+        console.log("Type:", imageDocument.type);
+
+        console.log("Image width:", imageDocument.imageData.width);
+        console.log("Image height:", imageDocument.imageData.height);
+
+        console.log("Image data:", imageDocument.imageData);
+
+
+        //alert(file.name)
         const previewImage = new Image();
         previewImage.onload = () => {
         // 计算缩放比例

@@ -11,6 +11,7 @@ export  function  createApplication(){
     const workSpace  = new Workspace();
 
     const app = {
+        workSpace: workSpace,
         start: function(){
             console.log('Starting application...');
             this.registerNavLinks();
