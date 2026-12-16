@@ -1,4 +1,4 @@
-
+import { ImageDocument } from "../documents/ImageDocument"; 
 
 export  class GrayPage{
 
