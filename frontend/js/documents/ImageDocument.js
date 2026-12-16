@@ -6,4 +6,31 @@ export class ImageDocument extends Document{
 
     }
 
+    static async fromFileName(fileName){
+          // 1. 读取并解码图片
+          const bitmap = await createImageBitmap(file);
+
+          // 2. 创建临时 Canvas
+          const canvas = document.createElement('canvas');
+  
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+  
+          // 3. 绘制图片
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(bitmap, 0, 0);
+  
+          // 4. 获取像素数据
+          const imageData = ctx.getImageData(
+              0,
+              0,
+              bitmap.width,
+              bitmap.height
+          );
+  
+          // 5. 创建 ImageDocument
+          return new ImageDocument(file.name, imageData);
+
+    }
+
 }

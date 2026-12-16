@@ -1,4 +1,5 @@
 import { GrayPage } from "./pages/GrayPage.js";
+import { Workspace } from "./workspace/Workspace.js";
 export  function  createApplication(){
     const originalCanvas = document.getElementById("originalCanvas");
     const processedCanvas = document.getElementById("processedCanvas");
@@ -7,7 +8,7 @@ export  function  createApplication(){
     const mainContent = document.getElementById("mainContent");
     const canvasArea = document.getElementById("canvasArea");
     const navLinks = document.querySelectorAll("[data-page]");
-
+    const workSpace  = new Workspace();
 
     const app = {
         start: function(){

@@ -103,6 +103,8 @@ export  class GrayPage{
         console.log("change event triggered");
         const file = event.target.files[0];
         this.selectedImageFile = file;
+        imageDocument = ImageDocument.fromFile(this.selectedImageFile);
+        this.workSapce.activateDocument = imageDocument;
         alert(file.name)
         const previewImage = new Image();
         previewImage.onload = () => {
