@@ -7,6 +7,7 @@ export class ImageDocument extends Document{
     }
 
     static async fromFileName(fileName){
+         console.log("image document from file name");
           // 1. 读取并解码图片
           const bitmap = await createImageBitmap(fileName);
 
