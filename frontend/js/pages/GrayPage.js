@@ -105,8 +105,8 @@ export  class GrayPage{
         const file = event.target.files[0];
         this.selectedImageFile = file;
         console.log("2. Selected file:", file);
-        const imageDocument = await ImageDocument.fromFile(this.selectedImageFile);
-        this.workSpace.activateDocument = imageDocument;
+        const imageDocument = await ImageDocument.fromFileName(this.selectedImageFile);
+        this.workSpace.openDocument(imageDocument);
         console.log("hello workspace");
             // 检查创建结果
         console.log("ImageDocument:", imageDocument);
