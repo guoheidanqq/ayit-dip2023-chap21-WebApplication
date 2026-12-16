@@ -1,5 +1,5 @@
 import { ImageDocument } from "../documents/ImageDocument.js"; 
-
+console.log("GRAY PAGE VERSION 20261216 TEST 02");
 export  class GrayPage{
 
     constructor(options){
