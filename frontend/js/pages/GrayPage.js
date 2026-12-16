@@ -101,7 +101,14 @@ export  class GrayPage{
     });    
 
        selectImageButton.addEventListener("change", async (event) => {
-        console.log("change event triggered");
+        console.log("A: Change event triggered");
+
+        const file = event.target.files[0];
+    
+        console.log("B: Selected file:", file);
+
+
+        /*console.log("change event triggered");
         const file = event.target.files[0];
         this.selectedImageFile = file;
         console.log("2. Selected file:", file);
@@ -159,6 +166,7 @@ export  class GrayPage{
         };
 
     });
+    */
 
     }
        
