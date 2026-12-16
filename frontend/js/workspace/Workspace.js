@@ -1,6 +1,6 @@
-import { ImageDocument } from "../documents/ImageDocument";
-import { Document } from "../documents/Document";
-import { ImageDocumentRender } from "../renderers/ImageDocumentRender";
+import { ImageDocument } from "../documents/ImageDocument.js";
+import { Document } from "../documents/Document.js";
+import { ImageDocumentRender } from "../renderers/ImageDocumentRender.js";
 export class Workspace {
     constructor(){
 
