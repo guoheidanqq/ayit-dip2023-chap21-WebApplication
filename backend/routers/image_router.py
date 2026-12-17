@@ -1,11 +1,13 @@
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form
 from fastapi import Body
 from pathlib import Path
 from io import BytesIO
 from fastapi.responses import StreamingResponse
 import uuid
 import cv2
+import json
+import numpy as np
 
 
 router = APIRouter(
@@ -21,6 +23,55 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # 用户上传目录
 UPLOAD_DIR = BASE_DIR / "uploads/images"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+@router.post("/process")
+async def image_processor_api(params:str=Form(...),
+                              imageData: bytes = File(...)):
+    
+    '''
+    {
+    "operation": "gaussian_blur",
+
+    "imageInfos: {
+        "width": 512,
+        "height": 512,
+        "channels": 4,
+        "dtype": "uint8",
+        "layout": "HWC"
+    },
+
+    "operationParams": {
+        "sigma": 1.5,
+        "kernel_size": 5
+    }
+}
+    '''
+    request = json.loads(params)
+    operationName = request["operation"]
+    imageInfos = request["imageInfos"]
+    operationParams = request["operationParams"]
+    if operationName == "color2gray":
+        result = color2gray_processor(imageInfos,operationParams,imageData) 
+    if operationName == "gaussian_blur":
+        pass 
+
+
+
+
+
+def color2gray_processor(imageInfos,opertionParams,imageData):
+     width = imageInfos["width"]
+     hight = imageInfos["height"]
+     channels = imageInfos["channels"]
+     dtype =  imageInfos["dtype"]
+     layout = imageInfos["layout"]
+     image = np.frombuffer(imageData,dtype=dtype)
+     image = image.reshape(hight,width,channels)
+     result = cv2.cvtColor(image,cv2.COLOR_RGBA2GRAY)
+     return result
+     
+     
+     
 
 @router.post("/color2gray")
 

@@ -89,6 +89,7 @@ export  class GrayPage{
         image.onload = ()=>{
             
             const processedImageDocument = ImageDocument.fromHTMLImage(image);
+            this.workSpace.openDocument(processedImageDocument);
             this.processedRenderer.render(processedImageDocument);   
         };
         image.src = imageUrl;
