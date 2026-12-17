@@ -10,6 +10,7 @@ export  function  createApplication(){
     const navLinks = document.querySelectorAll("[data-page]");
     const workSpace  = new Workspace();
 
+
     const app = {
         workSpace: workSpace,
         start: function(){

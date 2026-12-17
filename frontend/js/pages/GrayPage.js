@@ -1,4 +1,5 @@
 import { ImageDocument } from "../documents/ImageDocument.js"; 
+import { ImageDocumentRender } from "../renderers/ImageDocumentRender.js"; 
 console.log("GRAY PAGE VERSION 20261216 TEST 02");
 export  class GrayPage{
 
@@ -10,6 +11,9 @@ export  class GrayPage{
         this.workSpace = options.workSpace;
         this.selectedImageFile = null;
         this.uploadedFileNameInServer = null;
+
+        this.originalRenderer = new ImageDocumentRender(this.originalCanvas); 
+        this.processedRenderer = new ImageDocumentRender(this.processedCanvas); 
 
         
     }
@@ -84,18 +88,11 @@ export  class GrayPage{
         this.ctxProcessed.clearRect(0, 0, this.processedCanvas.width, this.processedCanvas.height);
         image.onload = ()=>{
             
-            const scale = Math.min(this.processedCanvas.width / image.width, this.processedCanvas.height / image.height)
-            const height = image.height * scale;
-            const width = image.width * scale;
-            const centerX = (this.processedCanvas.width - width) / 2;
-            const centerY = (this.processedCanvas.height - height) / 2;
-
-            
-            this.ctxProcessed.drawImage(image, centerX, centerY,width,height);
-            // URL.revokeObjectURL(imageUrl);
-            
+            const processedImageDocument = ImageDocument.fromHTMLImage(image);
+            this.processedRenderer.render(processedImageDocument);   
         };
         image.src = imageUrl;
+
 
 
     });    
@@ -124,40 +121,7 @@ export  class GrayPage{
         console.log("Image height:", imageDocument.imageData.height);
 
         console.log("Image data:", imageDocument.imageData);
-
-
-        //alert(file.name)
-        const previewImage = new Image();
-        previewImage.onload = () => {
-        // 计算缩放比例
-        const scale = Math.min(
-            this.originalCanvas.width / previewImage.width,
-            this.originalCanvas.height / previewImage.height
-        );
-
-        // 计算缩放后的尺寸
-        const width = previewImage.width * scale;
-        const height = previewImage.height * scale;
-
-        // 居中显示
-        const x = (this.originalCanvas.width - width) / 2;
-        const y = (this.originalCanvas.height - height) / 2;
-
-        // 绘制图片
-        this.ctxOriginal.clearRect(0, 0, this.originalCanvas.width, this.originalCanvas.height);
-
-        this.ctxOriginal.drawImage(
-            previewImage,
-            x,
-            y,
-            width,
-            height
-        );
-        }
-        previewImage.src = URL.createObjectURL(file);
-        previewImage.onerror = (error) => {
-            console.error("Image loading failed:", error);
-        };
+        this.originalRenderer.render(imageDocument);
 
     } 
     

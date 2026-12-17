@@ -33,5 +33,26 @@ export class ImageDocument extends Document{
           return new ImageDocument(fileName.name, imageData);
 
     }
+    static fromHTMLImage(image) {
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(image, 0, 0);
+
+        const imageData = ctx.getImageData(
+            0, 0,
+            canvas.width,
+            canvas.height
+        );
+
+        return new ImageDocument("Untitled", imageData);
+    }
+
+
 
 }

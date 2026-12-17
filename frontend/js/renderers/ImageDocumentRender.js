@@ -6,38 +6,60 @@ export class ImageDocumentRender{
 
 
     }
-    render(imageDoucment){
-        const previewImage = new Image();
-        previewImage.onload = () => {
-        // 计算缩放比例
+    render(imageDocument){
+       // 1. 获取 ImageDocument 中的原始图像数据
+       const imageData = imageDocument.imageData;
+
+       const { width, height, data } = imageData;
+     
+
+       console.log("Width:", width);
+       console.log("Height:", height);
+       console.log("Data length:", data.length);
+       console.log("Expected RGB:", width * height * 3);
+       console.log("Expected RGBA:", width * height * 4);
+       console.log("First 12 values:", Array.from(data.slice(0, 12)));
+ // 创建临时 Canvas
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = imageData.width;
+        tempCanvas.height = imageData.height;
+
+        const tempCtx = tempCanvas.getContext("2d");
+
+        // 绘制原始 ImageData
+        tempCtx.putImageData(imageData, 0, 0);
+
+        // 计算缩放比例，保持宽高比
         const scale = Math.min(
-            this.originalCanvas.width / previewImage.width,
-            this.originalCanvas.height / previewImage.height
+            this.canvas.width / imageData.width,
+            this.canvas.height / imageData.height
         );
 
-        // 计算缩放后的尺寸
-        const width = previewImage.width * scale;
-        const height = previewImage.height * scale;
+        const newWidth = imageData.width * scale;
+        const newHeight = imageData.height * scale;
 
-        // 居中显示
-        const x = (this.originalCanvas.width - width) / 2;
-        const y = (this.originalCanvas.height - height) / 2;
+        // 计算居中位置
+        const x = (this.canvas.width - newWidth) / 2;
+        const y = (this.canvas.height - newHeight) / 2;
 
-        // 绘制图片
-        this.ctxOriginal.clearRect(0, 0, this.originalCanvas.width, this.originalCanvas.height);
 
-        this.ctxOriginal.drawImage(
-            previewImage,
-            x,
-            y,
-            width,
-            height
+
+        // 清空并绘制
+        this.ctx.clearRect(
+            0, 0,
+            this.canvas.width,
+            this.canvas.height
         );
-        }
-        previewImage.src = URL.createObjectURL(file);
-        previewImage.onerror = (error) => {
-            console.error("Image loading failed:", error);
-        };      
+
+        this.ctx.drawImage(
+            tempCanvas,
+            x, y,
+            newWidth, newHeight
+        );  
+        
+
+
+      
 
     }
 
