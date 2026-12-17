@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from fastapi import APIRouter, Response, UploadFile, File, HTTPException, Form
 from fastapi import Body
 from pathlib import Path
 from io import BytesIO
@@ -30,7 +30,7 @@ async def image_processor_api(params:str=Form(...),
     
     '''
     {
-    "operation": "gaussian_blur",
+    "operationName": "gaussian_blur",
 
     "imageInfos: {
         "width": 512,
@@ -47,12 +47,30 @@ async def image_processor_api(params:str=Form(...),
 }
     '''
     request = json.loads(params)
-    operationName = request["operation"]
+    operationName = request["operationName"]
     imageInfos = request["imageInfos"]
     operationParams = request["operationParams"]
     if operationName == "color2gray":
         result = color2gray_processor(imageInfos,operationParams,imageData) 
-    if operationName == "gaussian_blur":
+        resultBytes = result.tobytes()
+        resultInfos = {
+        "width": result.shape[1],
+        "height": result.shape[0],
+        "channels": result.shape[2] if result.ndim == 3 else 1,
+        "dtype": str(result.dtype),
+        "layout": "HWC" if result.ndim == 3 else "HW"
+        }
+            # 5. 创建 HTTP Response
+        response = Response(
+            content=resultBytes,
+            media_type="application/octet-stream",
+            headers={
+                "X-Image-Info": json.dumps(resultInfos)
+            }
+        )
+        
+        return response
+    elif operationName == "gaussian_blur":
         pass 
 
 
