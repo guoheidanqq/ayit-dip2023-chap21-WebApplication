@@ -49,7 +49,7 @@ export  function  createApplication(){
        // mainContent.innerHTML = mainContent.innerHTML +  html;
         mainContent.insertAdjacentHTML("beforeend", html);
         //initGrayPage();
-        const grayPage = new GrayPage({workSpace,originalCanvas,processedCanvas});
+        const grayPage = new GrayPage({workSpace,imageProcessor,originalCanvas,processedCanvas});
         grayPage.loadJS(mainContent);
        
         }

@@ -9,9 +9,11 @@ export  class GrayPage{
         this.ctxOriginal = this.originalCanvas.getContext('2d');
         this.ctxProcessed = this.processedCanvas.getContext('2d');
         this.workSpace = options.workSpace;
+        this.imageProcessor = options.imageProcessor;
+
         this.selectedImageFile = null;
         this.uploadedFileNameInServer = null;
-
+       
         this.originalRenderer = new ImageDocumentRender(this.originalCanvas); 
         this.processedRenderer = new ImageDocumentRender(this.processedCanvas); 
 
@@ -28,7 +30,65 @@ export  class GrayPage{
 
        //const selectImageButton = mainContent.querySelector("#selectImageButton");
        gaussianBlurButton.addEventListener("click", async (event) => {
+        try {
 
+            // 1. 获取当前活动文档
+            const activeDocument = this.workSpace.activeDocument;
+    
+            if (activeDocument == null) {
+                alert("Please select an image first");
+                return;
+            }
+    
+            // 2. 获取当前文档的 ImageData
+            const imageData = activeDocument.imageData;
+    
+            // 3. 构建高斯模糊参数
+            const operationParams = {
+                kernel_size: 5,
+                sigma: 1.5
+            };
+    
+            // 4. 发送请求，获取后台 Response
+            const response = await this.imageProcessor.process(
+                imageData,
+                "gaussian_blur",
+                operationParams
+            );
+    
+            // 5. 获取图像元信息
+            const imageInfos = JSON.parse(
+                response.headers.get("ResponseImageInfos")
+            );
+    
+            // 6. 获取二进制图像数据
+            const buffer = await response.arrayBuffer();
+    
+            // 7. 转换成前端 ImageData
+            const resultData = new Uint8ClampedArray(buffer);
+    
+            const resultImageData = new ImageData(
+                resultData,
+                imageInfos.width,
+                imageInfos.height
+            );
+    
+            // 8. 更新当前活动文档
+            activeDocument.imageData = resultImageData;
+    
+            // 9. 重新打开当前文档
+            this.workSpace.openDocument(activeDocument);
+    
+            // 10. 重新渲染图像
+            this.originalRenderer.render(activeDocument);
+    
+        } catch (error) {
+    
+            console.error("Gaussian Blur error:", error);
+    
+            alert("Gaussian Blur error: " + error.message);
+    
+        }
         
 
 
