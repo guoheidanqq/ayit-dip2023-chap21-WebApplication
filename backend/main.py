@@ -28,6 +28,13 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 UPLOAD_DIR = BASE_DIR / "uploads"
 # 前端 JavaScript 模块
 JS_DIR = FRONTEND_DIR / "js"
+IMAGE_EXAMPLES_DIR = BASE_DIR / "imageExamples"
+
+app.mount(
+    "/image-examples",
+    StaticFiles(directory=str(IMAGE_EXAMPLES_DIR)),
+    name="image-examples"
+)
 
 app.mount(
     "/js",
