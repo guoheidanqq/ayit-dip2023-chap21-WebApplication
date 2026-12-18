@@ -95,11 +95,17 @@ def gaussian_blur_processor(imageInfos, operationParams, imageData):
     sigma = operationParams.get("sigma", 1.5)
 
     # 执行高斯模糊
+    print("Before GaussianBlur:")
+    print("Shape:", image.shape)
+    print("Dtype:", image.dtype)
     result = cv2.GaussianBlur(
         image,
         (kernel_size, kernel_size),
         sigma
     )
+    print("After GaussianBlur:")
+    print("Shape:", result.shape)
+    print("Dtype:", result.dtype)
 
     return result
 

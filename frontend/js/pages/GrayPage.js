@@ -31,7 +31,7 @@ export  class GrayPage{
        //const selectImageButton = mainContent.querySelector("#selectImageButton");
        gaussianBlurButton.addEventListener("click", async (event) => {
         try {
-
+            console.log("gaussianBlurButton clicked");
             // 1. 获取当前活动文档
             const activeDocument = this.workSpace.activeDocument;
     
@@ -45,8 +45,8 @@ export  class GrayPage{
     
             // 3. 构建高斯模糊参数
             const operationParams = {
-                kernel_size: 5,
-                sigma: 1.5
+                kernel_size: 11,
+                sigma: 6
             };
     
             // 4. 发送请求，获取后台 Response
@@ -80,7 +80,7 @@ export  class GrayPage{
             this.workSpace.openDocument(activeDocument);
     
             // 10. 重新渲染图像
-            this.originalRenderer.render(activeDocument);
+            this.processedRenderer.render(activeDocument);
     
         } catch (error) {
     

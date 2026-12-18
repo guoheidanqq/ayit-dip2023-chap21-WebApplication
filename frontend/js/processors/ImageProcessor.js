@@ -8,13 +8,14 @@ export  class ImageProcessor{
     }
 
     async process(imageData,operationName,operationParams ={}){
+        console.count("ImageProcessor.process");
         const response = await this.imageServiceClient.getResponse(imageData,operationName,operationParams);
         const imageInfo = JSON.parse(
             response.headers.get("ResponseImageInfos")
         );
 
         // 2. 提取二进制数据
-        const buffer = await response.arrayBuffer();
+        //const buffer = await response.arrayBuffer();
         
         console.log("Response:", response);
         
