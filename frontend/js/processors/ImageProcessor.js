@@ -1,4 +1,4 @@
-import { ImageServiceClient } from "../servces/ImageServiceClient.js";
+import { ImageServiceClient } from "../services/ImageServiceClient.js";
 
 export  class ImageProcessor{
 
@@ -8,7 +8,16 @@ export  class ImageProcessor{
     }
 
     async process(imageData,operationName,operationParams ={}){
-        const response = this.imageServiceClient.getResponse(imageData,operationName,operationParams);
+        const response = await this.imageServiceClient.getResponse(imageData,operationName,operationParams);
+        const imageInfo = JSON.parse(
+            response.headers.get("ResponseImageInfos")
+        );
+
+        // 2. 提取二进制数据
+        const buffer = await response.arrayBuffer();
+        
+        console.log("Response:", response);
+        
         return response;
     }
 

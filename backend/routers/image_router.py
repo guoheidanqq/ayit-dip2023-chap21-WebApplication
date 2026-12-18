@@ -52,29 +52,56 @@ async def image_processor_api(params:str=Form(...),
     operationParams = request["operationParams"]
     if operationName == "color2gray":
         result = color2gray_processor(imageInfos,operationParams,imageData) 
-        resultBytes = result.tobytes()
-        resultInfos = {
-        "width": result.shape[1],
-        "height": result.shape[0],
-        "channels": result.shape[2] if result.ndim == 3 else 1,
-        "dtype": str(result.dtype),
-        "layout": "HWC" if result.ndim == 3 else "HW"
-        }
-            # 5. 创建 HTTP Response
-        response = Response(
-            content=resultBytes,
-            media_type="application/octet-stream",
-            headers={
-                "X-Image-Info": json.dumps(resultInfos)
-            }
-        )
         
-        return response
+
     elif operationName == "gaussian_blur":
-        pass 
+        result = gaussian_blur_processor(imageInfos,operationParams,imageData)
+    
+    resultBytes = result.tobytes()
+    resultInfos = {
+    "width": result.shape[1],
+    "height": result.shape[0],
+    "channels": result.shape[2] if result.ndim == 3 else 1,
+    "dtype": str(result.dtype),
+    "layout": "HWC" if result.ndim == 3 else "HW"
+    }
+        # 5. 创建 HTTP Response
+    response = Response(
+        content=resultBytes,
+        media_type="application/octet-stream",
+        headers={
+            "ResponseImageInfos": json.dumps(resultInfos)
+        }
+    )
+    
+    return response
 
 
+def gaussian_blur_processor(imageInfos, operationParams, imageData):
 
+    width = imageInfos["width"]
+    height = imageInfos["height"]
+    channels = imageInfos["channels"]
+    dtype = imageInfos["dtype"]
+
+    # 将二进制数据转换为 NumPy 数组
+    image = np.frombuffer(imageData, dtype=dtype)
+
+    # 恢复图像的 HWC 结构
+    image = image.reshape(height, width, channels)
+
+    # 获取高斯模糊参数
+    kernel_size = operationParams.get("kernel_size", 5)
+    sigma = operationParams.get("sigma", 1.5)
+
+    # 执行高斯模糊
+    result = cv2.GaussianBlur(
+        image,
+        (kernel_size, kernel_size),
+        sigma
+    )
+
+    return result
 
 
 def color2gray_processor(imageInfos,opertionParams,imageData):

@@ -1,5 +1,7 @@
 import { GrayPage } from "./pages/GrayPage.js";
 import { Workspace } from "./workspace/Workspace.js";
+import { ImageServiceClient } from "./services/ImageServiceClient.js";
+import { ImageProcessor } from "./processors/ImageProcessor.js";
 export  function  createApplication(){
     const originalCanvas = document.getElementById("originalCanvas");
     const processedCanvas = document.getElementById("processedCanvas");
@@ -9,6 +11,8 @@ export  function  createApplication(){
     const canvasArea = document.getElementById("canvasArea");
     const navLinks = document.querySelectorAll("[data-page]");
     const workSpace  = new Workspace();
+    const imageServiceClient = new ImageServiceClient();
+    const imageProcessor = new ImageProcessor(imageServiceClient);
 
 
     const app = {

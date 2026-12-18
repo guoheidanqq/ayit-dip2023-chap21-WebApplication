@@ -23,9 +23,16 @@ export  class GrayPage{
        const selectImageButton = document.getElementById("selectImageButton");
        const uploadButton = document.getElementById("uploadButton");
 
-       const color2grayButton = document.getElementById("color2grayButton");       
+       const color2grayButton = document.getElementById("color2grayButton");   
+       const gaussianBlurButton = document.getElementById("gaussianBlurButton");    
 
        //const selectImageButton = mainContent.querySelector("#selectImageButton");
+       gaussianBlurButton.addEventListener("click", async (event) => {
+
+        
+
+
+       });
 
        uploadButton.addEventListener("click", async (event) => {
         console.log(event.target)
