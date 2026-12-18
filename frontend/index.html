@@ -56,6 +56,35 @@
         #processedCanvas {
             border: 2px solid blue;
         }
+        /* 示例图片列表 */
+        .sample-image-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* 单张图片卡片 */
+        .sample-image-item {
+            cursor: pointer;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        /* 卡片中的图片 */
+        .sample-image-item img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* 图片文件名 */
+        .sample-image-item p {
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
 <body>
