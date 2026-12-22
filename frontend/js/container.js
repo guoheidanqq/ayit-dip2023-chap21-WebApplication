@@ -1,4 +1,5 @@
 import { GrayPage } from "./pages/GrayPage.js";
+import { AudioPage } from "./pages/AudioPage.js";
 import { Workspace } from "./workspace/Workspace.js";
 import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
@@ -35,7 +36,15 @@ export  function  createApplication(){
             <h1>Audio Processing</h1>
             <p>音频处理页面</p>
         `;
-        canvasArea.hidden = false;
+        canvasArea.hidden = true;
+        const response = await fetch("./api/audio", 
+                  { method: "GET",
+                    cache: "no-store"});
+        const html = await response.text();      
+        mainContent.innerHTML = mainContent.innerHTML +  html;
+        const audioPage = new AudioPage({workSpace});   
+        
+
         },
         async  showGrayPage(){
             mainContent.innerHTML = `
@@ -93,7 +102,7 @@ export  function  createApplication(){
     
                     else if (page === "audio") {
     
-                        await this.showAudioPage()
+                        await this.showAudioPage();
     
                     }
                     else if (page === "files") {

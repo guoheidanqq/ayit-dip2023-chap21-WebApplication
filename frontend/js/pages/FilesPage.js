@@ -92,7 +92,7 @@ export class FilesPage{
                 this.sampleImageList.appendChild(item);
 
                 image.addEventListener("click",async ()=>{
-                    const imageDocument = await ImageDocument.fromUrl(image.url);
+                    const imageDocument = await ImageDocument.fromUrl(file.url);
                     this.workSpace.openDocument(imageDocument);
                     console.log(imageDocument);
                 });

@@ -196,6 +196,16 @@ export  class GrayPage{
     );
     
 
+    this.showCurrentDocument();
+
+    }
+
+    showCurrentDocument(){
+        const activeDocument = this.workSpace.activeDocument;
+        if(activeDocument == null){
+            return;
+        }
+        this.originalRenderer.render(activeDocument);
     }
 
 }
