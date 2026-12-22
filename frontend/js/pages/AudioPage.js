@@ -1,9 +1,11 @@
-
+import { NumpyArray } from "../datatypes/NumpyArray.js";
+import { NumpyFactory } from "../datatypes/NumpyFactory.js";
 
 export class AudioPage{
 
     constructor(options){
         this.workSpace = options.workSpace;
+        this.numpyData = null;
 
     }
 
@@ -19,6 +21,9 @@ export class AudioPage{
 
         const canvas = document.getElementById("audioCanvas");
         const ctx = canvas.getContext("2d");
+        // ECharts
+        const eChartsDom = document.getElementById("audioEChart");
+        const audioEchart = echarts.init(eChartsDom);
 
         let audioURL = null;
 
@@ -60,6 +65,9 @@ export class AudioPage{
             if (!file) {
                 return;
             }
+
+            this.numpyData = NumpyFactory.fromAudioFile(file);
+            console.log(this.numpyData);
 
             // Release previous audio URL
             if (audioURL) {

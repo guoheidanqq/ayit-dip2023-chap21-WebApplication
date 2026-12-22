@@ -3,6 +3,7 @@
 <html lang="zh-CN">
 
 <head>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Audio Viewer - DIPWeb</title>
@@ -81,6 +82,9 @@
         <canvas id="audioCanvas" width="1000" height="250">
             Your browser does not support Canvas.
         </canvas>
+        <!-- 新增 ECharts 绘制区域 -->
+        <div id="audioEChart" style="width: 1000px; height: 250px;">
+        </div>
 
         <!-- Audio Controls -->
         <div class="controls">
