@@ -50,6 +50,38 @@ app.mount(
 
 # 注册图像路由
 app.include_router(image_router)
+@app.get("/api/examplesImages")
+def get_image_examples():
+
+    allowed_extensions = {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".bmp",
+        ".webp"
+    }
+
+    files = []
+
+    for file_path in sorted(IMAGE_EXAMPLES_DIR.iterdir()):
+
+        if not file_path.is_file():
+            continue
+
+        if file_path.suffix.lower() not in allowed_extensions:
+            continue
+
+        files.append({
+            "name": file_path.name,
+            "url": f"./image-examples/{file_path.name}"
+        })
+
+    return {
+        "files": files
+    }
+
+
+
 
 @app.get("/api/audio")
 def audioHtmlResponse():

@@ -2,6 +2,7 @@ import { GrayPage } from "./pages/GrayPage.js";
 import { Workspace } from "./workspace/Workspace.js";
 import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
+import {FilesPage} from "./pages/FilesPage.js";
 export  function  createApplication(){
     const originalCanvas = document.getElementById("originalCanvas");
     const processedCanvas = document.getElementById("processedCanvas");
@@ -97,6 +98,8 @@ export  function  createApplication(){
                     }
                     else if (page === "files") {
                         await this.showFilesPage();
+                        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
+                        filesPage.loadJS(mainContent);
 
                     }
     
