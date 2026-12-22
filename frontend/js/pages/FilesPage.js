@@ -24,6 +24,8 @@ export class FilesPage{
 
         this.sampleImageList =
             mainContent.querySelector("#sampleImageList");
+        this.localImageList = mainContent.querySelector("#localImageList");
+
         this.bindEvents();
     }
 
@@ -31,9 +33,26 @@ export class FilesPage{
         this.openLocalButton.addEventListener("click", () => {
             this.localFileInput.click();
         });
+        this.localFileInput.addEventListener("change", async () => {
+            const file = this.localFileInput.files[0];
+            console.log(file);
+            
+            const imageItem = document.createElement("div");
+            imageItem.className = "sample-image-item";
+            const image = document.createElement("img");
+            image.src = URL.createObjectURL(file);
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = file.name;
+            imageItem.appendChild(image);
+            imageItem.appendChild(nameSpan);
+            this.localImageList.innerHTML = "";
+            this.localImageList.appendChild(imageItem);
+
+
+        });
 
         this.openSamplesButton.addEventListener("click", async () => {
-            this.sampleGallery.classList.toggle("hidden");
+            this.sampleGallery.hidden = false;
             const response = await fetch("./api/examplesImages")
             if (response.ok==false){
                 throw new Error("Could not load sample images");
@@ -45,12 +64,11 @@ export class FilesPage{
 
                 const file = filesObj.files[i];
                 const image = document.createElement("img");
-                image.src = file.url;
-                image.alt = file.name;
+                image.src = file.url;               
 
                     // 创建图片容器
                 const item = document.createElement("div");
-                item.className = "sample-item";
+                item.className = "sample-image-item";
 
                 // 添加 CSS 类
                 image.className = "sample-thumbnail";
