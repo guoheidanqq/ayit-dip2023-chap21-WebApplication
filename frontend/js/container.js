@@ -43,7 +43,7 @@ export  function  createApplication(){
         const html = await response.text();      
         mainContent.innerHTML = mainContent.innerHTML +  html;
         const audioPage = new AudioPage({workSpace});   
-        
+        audioPage.loadJS(mainContent);
 
         },
         async  showGrayPage(){
