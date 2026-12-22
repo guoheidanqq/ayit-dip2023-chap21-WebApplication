@@ -9,6 +9,17 @@ export class AudioPage{
 
     }
 
+    downsample(data, step) {
+
+        const result = [];
+    
+        for (let i = 0; i < data.length; i += step) {
+            result.push(data[i]);
+        }
+    
+        return result;
+    }
+
     loadJS(mainContent){
 
 
@@ -24,6 +35,38 @@ export class AudioPage{
         // ECharts
         const eChartsDom = document.getElementById("audioEChart");
         const audioEchart = echarts.init(eChartsDom);
+        audioEchart.setOption({
+
+            xAxis: {
+                type: "category",
+                show: false
+            },
+        
+            yAxis: {
+                type: "value",
+                min: -1,
+                max: 1
+            },
+        
+            series: [{
+                type: "line",
+                data: [
+                    0, 0.2, 0.5, 0.8, 0.4,
+                    0, -0.3, -0.7, -0.4, 0.1,
+                    0.5, 0.9, 0.3, -0.2, -0.6,
+                    -0.1, 0.4, 0.7, 0.2, 0
+                ],
+                showSymbol: false,
+                lineStyle: {
+                    width: 1,
+                    color: "#2196f3"
+                }
+            }]
+        
+        });
+
+
+
 
         let audioURL = null;
 
@@ -58,16 +101,24 @@ export class AudioPage{
 
 
         // WAV File Selection
-        audioFileSelect.addEventListener("change", function () {
+        audioFileSelect.addEventListener("change", async (event)=> {
 
-            const file = this.files[0];
+            const file = event.target.files[0];
 
             if (!file) {
                 return;
             }
 
-            this.numpyData = NumpyFactory.fromAudioFile(file);
+            this.numpyData = await NumpyFactory.fromAudioFile(file);
             console.log(this.numpyData);
+            const leftChannel = this.numpyData.sliceLast(0);
+            const displayData = this.downsample(leftChannel.data, 1000);
+            audioEchart.setOption({
+                series: [{
+                    dimensions: ["value"],
+                    data: displayData
+                }]
+            });
 
             // Release previous audio URL
             if (audioURL) {

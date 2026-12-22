@@ -8,4 +8,36 @@ export class NumpyArray{
         this.layout = layout;
     }
 
+
+    sliceLast(index) {
+
+        const lastDimension = this.shape.length - 1;
+        const lastSize = this.shape[lastDimension];
+    
+        if (index < 0 || index >= lastSize) {
+            throw new Error("Invalid slice index.");
+        }
+    
+        const stride = 1;
+    
+        const outerSize = this.data.length / lastSize;
+    
+        const result = new this.data.constructor(outerSize);
+    
+        for (let i = 0; i < outerSize; i++) {
+            result[i] = this.data[i * lastSize + index];
+        }
+    
+        const newShape = this.shape.slice(0, -1);
+    
+        return new NumpyArray(
+            result,
+            newShape,
+            this.dtype
+        );
+    }
+
+
+    
+
 }
