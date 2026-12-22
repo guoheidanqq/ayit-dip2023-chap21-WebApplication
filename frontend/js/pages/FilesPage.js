@@ -1,3 +1,7 @@
+import {ImageDocument} from "../documents/ImageDocument.js";
+
+
+
 export class FilesPage{
     constructor(options){
         this.workSpace = options.workSpace;
@@ -48,6 +52,11 @@ export class FilesPage{
             this.localImageList.innerHTML = "";
             this.localImageList.appendChild(imageItem);
 
+            image.addEventListener("click",async ()=>{
+                const imageDocument = await ImageDocument.fromFileName(file);
+                this.workSpace.openDocument(imageDocument);
+                console.log(imageDocument);
+            });
 
         });
 
@@ -81,6 +90,12 @@ export class FilesPage{
 
                 // 将整个图片项目放入页面
                 this.sampleImageList.appendChild(item);
+
+                image.addEventListener("click",async ()=>{
+                    const imageDocument = await ImageDocument.fromUrl(image.url);
+                    this.workSpace.openDocument(imageDocument);
+                    console.log(imageDocument);
+                });
 
             }
 
