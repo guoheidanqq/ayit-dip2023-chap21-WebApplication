@@ -117,7 +117,11 @@ export class AudioPage{
            
             const leftChannel = this.numpyData.sliceLast(0);
             const displayData = this.downsample(leftChannel.data, 1000);
-            const displayTime = this.downsample(this.numpyTime, 1000);
+            const displayTime = this.downsample(this.numpyTime.data, 1000);
+            const displayAmpTime = displayTime.map((time,i)=>
+                                        [time,displayData[i]
+                                        ]);
+
             console.log(this.numpyData);
             console.log(this.duraion);
             console.log(this.displayTime);
@@ -138,7 +142,7 @@ export class AudioPage{
             
                 series: [{
                     type: "line",
-                    data: displayData,
+                    data: displayAmpTime,
                     showSymbol: false
                 }]
             });
