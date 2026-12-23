@@ -35,6 +35,56 @@ export class AudioPage{
         // ECharts
         const eChartsDom = document.getElementById("audioEChart");
         const audioEchart = echarts.init(eChartsDom);
+
+        const zoomEChartDom = document.getElementById("audioZoomEChart");
+        const zoomAudioEchart = echarts.init(zoomEChartDom);
+        zoomAudioEchart.setOption({
+            xAxis: {
+                type: "value",
+                min: -1,
+                max: 1
+            },
+        
+            yAxis: {
+                type: "value",
+                min: -1,
+                max: 1
+            },
+        
+            series: [{
+                type: "line",
+                data: [
+                    [-1.0, 0],
+                    [-0.9, 0.2],
+                    [-0.8, 0.5],
+                    [-0.7, 0.8],
+                    [-0.6, 0.4],
+                    [-0.5, 0],
+                    [-0.4, -0.3],
+                    [-0.3, -0.7],
+                    [-0.2, -0.4],
+                    [-0.1, 0.1],
+                    [0.0, 0.5],
+                    [0.1, 0.9],
+                    [0.2, 0.3],
+                    [0.3, -0.2],
+                    [0.4, -0.6],
+                    [0.5, -0.1],
+                    [0.6, 0.4],
+                    [0.7, 0.7],
+                    [0.8, 0.2],
+                    [0.9, 0]
+                ],
+                showSymbol: false,
+                lineStyle: {
+                    width: 1,
+                    color: "#2196f3"
+                }
+            }]
+        });
+
+
+
         audioEchart.setOption({
 
             xAxis: {
@@ -139,11 +189,66 @@ export class AudioPage{
                     min: -1,
                     max: 1
                 },
+
+                graphic: [{
+                    type: "rect",
+                    shape: {
+                        width: 12,
+                        height: 250
+                    },
+                    position: audioEchart.convertToPixel(
+                        "grid",
+                        [0, 0]
+                    ),
+                    invisible: false,
+                    draggable: true,
+                    cursor: "ew-resize",
+                    style: {
+                        fill: "rgba(255, 0, 0, 0.2)",
+                        stroke: "red",
+                        lineWidth: 1
+                    },
+                     // 在这里添加拖动事件
+                    ondrag: function () {
+
+                        const point = audioEchart.convertFromPixel(
+                            "grid",
+                            this.position
+                        );
+
+                        const newTime = Math.max(
+                            0,
+                            Math.min(point[0], audioPlayer.duration)
+                        );
+
+                        audioPlayer.currentTime = newTime;
+                         // 立即更新红色指针
+                        audioEchart.setOption({
+                            series: [{
+                                markLine: {
+                                    data: [
+                                        { xAxis: newTime }
+                                    ]
+                                }
+                            }]
+                        });
+                    }
+                }],
             
                 series: [{
                     type: "line",
                     data: displayAmpTime,
-                    showSymbol: false
+                    showSymbol: false,
+
+                    markLine: {
+                        symbol: "none",
+                        lineStyle: {
+                            type: "solid",
+                            color: "red",
+                            width: 2
+                        },
+                        data: [ { xAxis: 0 } ]
+                    }
                 }]
             });
 
@@ -185,9 +290,29 @@ export class AudioPage{
         });
 
 
+
+        function playHeadUpdate(){
+            const currentTime = audioPlayer.currentTime;
+            audioEchart.setOption({
+                series: [{
+                    markLine: {
+                        data: [{ xAxis: currentTime }]
+                    }
+                }]
+            });
+
+            if (!audioPlayer.paused) {
+                requestAnimationFrame(playHeadUpdate);
+            }
+            
+
+
+        }
+
         // Audio Events
         audioPlayer.addEventListener("play", function () {
             playButton.textContent = "Pause";
+            playHeadUpdate();
         });
 
         audioPlayer.addEventListener("pause", function () {
