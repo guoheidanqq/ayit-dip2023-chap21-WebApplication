@@ -109,15 +109,19 @@ export class AudioPage{
                 return;
             }
 
-            result = await NumpyFactory.fromAudioFile(file);
+            const result = await NumpyFactory.fromAudioFile(file);
             this.numpyData = result.numpyData;
             this.numpyTime = result.numpyTime;
             this.sampleRate = result.sampleRate;
             this.duration  = result.duration;
-            console.log(this.numpyData);
+           
             const leftChannel = this.numpyData.sliceLast(0);
             const displayData = this.downsample(leftChannel.data, 1000);
             const displayTime = this.downsample(this.numpyTime, 1000);
+            console.log(this.numpyData);
+            console.log(this.duraion);
+            console.log(this.displayTime);
+
             audioEchart.setOption({
                 xAxis: {
                     type: "value",
