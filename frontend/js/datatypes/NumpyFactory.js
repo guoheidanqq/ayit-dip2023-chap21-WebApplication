@@ -36,10 +36,31 @@ export class NumpyFactory {
         await audioContext.close();
 
         // 6. Create NumpyArray
-        return new NumpyArray(
+
+        const numpyData = new NumpyArray(
             data,
             [numberOfSamples, numberOfChannels],
             "float32"
+        )
+        const sampleRate = audioBuffer.sampleRate;
+        const duration = audioBuffer.duration;
+
+
+        const timeData = new Float32Array(numberOfSamples);
+
+        for (let i = 0; i < numberOfSamples; i++) {
+            timeData[i] = i / sampleRate;
+        }
+        const numpyTime = new NumpyArray(
+            timeData,
+            [numberOfSamples],
+            "float32"
         );
+        return {
+            numpyData: numpyData,
+            numpyTime: numpyTime,
+            sampleRate:sampleRate,
+            duration:duration
+        };
     }
 }

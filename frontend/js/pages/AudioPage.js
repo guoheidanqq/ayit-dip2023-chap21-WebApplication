@@ -109,14 +109,33 @@ export class AudioPage{
                 return;
             }
 
-            this.numpyData = await NumpyFactory.fromAudioFile(file);
+            result = await NumpyFactory.fromAudioFile(file);
+            this.numpyData = result.numpyData;
+            this.numpyTime = result.numpyTime;
+            this.sampleRate = result.sampleRate;
+            this.duration  = result.duration;
             console.log(this.numpyData);
             const leftChannel = this.numpyData.sliceLast(0);
             const displayData = this.downsample(leftChannel.data, 1000);
+            const displayTime = this.downsample(this.numpyTime, 1000);
             audioEchart.setOption({
+                xAxis: {
+                    type: "value",
+                    name: "Time (s)",
+                    min: 0,
+                    max: this.duration
+                },
+            
+                yAxis: {
+                    type: "value",
+                    min: -1,
+                    max: 1
+                },
+            
                 series: [{
-                    dimensions: ["value"],
-                    data: displayData
+                    type: "line",
+                    data: displayData,
+                    showSymbol: false
                 }]
             });
 
