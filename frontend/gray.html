@@ -2,35 +2,61 @@
 
 <h2>Color 2 Gray new version 20261214</h2>
 <!-- 原始图像 -->
-<div style="display: flex; align-items: center; gap: 30px;">
+<div style="display: flex; flex-direction: column; gap: 30px;">
 
-<div>
-    
-    <br>
-    <input
-    type="file"
-    id="selectImageButton"
-    accept="image/*">
-    <br>
-    <button id="uploadButton" style="margin-top: 8px;">
-        Upload
-    </button>
-    
+
+
+<div id="canvasArea" hidden>
+    <div>
+        <h3>Original Image</h3>
+        <canvas id="originalCanvas"
+            width="512"
+            height="512"
+            >
+        </canvas>                               
+    </div>
+            <!-- 处理后的图像 -->
+    <div>
+        <h3>Processed Image</h3>
+        <canvas id="processedCanvas"
+            width="512"
+            height="512"
+            >
+        </canvas>
+    </div>
 </div>
-
-
-
-<!-- 处理后的图像 -->
-<div>
     
-    <br>
-    <button
-    id="color2grayButton"
-    style="margin-top: 8px;">
-    Color2Gray
-    </button>
-    <button id="gaussianBlurButton" style="margin-top: 8px;">Gaussian Blur</button>
-</div>
+<div style="display: flex; gap: 10px; align-items: center;">
+    <div>
+    
+        <br>
+        <input
+        type="file"
+        id="selectImageButton"
+        accept="image/*">
+        <br>
+        <button id="uploadButton" style="margin-top: 8px;">
+            Upload
+        </button>
+        
+    </div>
+    
+    
+    
+    <!-- 处理后的图像 -->
+    <div>
+        
+        <br>
+        <button
+        id="color2grayButton"
+        style="margin-top: 8px;">
+        Color2Gray
+        </button>
+        <button id="gaussianBlurButton" style="margin-top: 8px;">Gaussian Blur</button>
+    </div>
+
+</div>    
+
 
 </div>
 

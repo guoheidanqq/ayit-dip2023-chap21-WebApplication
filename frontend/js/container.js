@@ -5,12 +5,10 @@ import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
 import {FilesPage} from "./pages/FilesPage.js";
 export  function  createApplication(){
-    const originalCanvas = document.getElementById("originalCanvas");
-    const processedCanvas = document.getElementById("processedCanvas");
-    const ctxOriginal = originalCanvas.getContext("2d");
-    const ctxProcessed = processedCanvas.getContext("2d");
+
+    
     const mainContent = document.getElementById("mainContent");
-    const canvasArea = document.getElementById("canvasArea");
+    
     const navLinks = document.querySelectorAll("[data-page]");
     const workSpace  = new Workspace();
     const imageServiceClient = new ImageServiceClient();
@@ -32,23 +30,21 @@ export  function  createApplication(){
             <h1>Hello, DIPWeb!</h1>
             <p>数字图像处理教学平台</p>
         `;
-        canvasArea.hidden = false;
+        //canvasArea.hidden = false;
         }
         ,
 
         async showPhysicsSimulation(){
-            mainContent.innerHTML = `
-            <h1>Physics Simulation</h1>
-            <p>物理模拟</p>
-        `;
-        canvasArea.hidden = true;
-        const response = await fetch("./api/physicsSimulation", 
-                  { method: "GET",
-                    cache: "no-store"});
-        const html = await response.text();      
-        mainContent.innerHTML = mainContent.innerHTML +  html;
-        //const audioPage = new AudioPage({workSpace});   
-        //audioPage.loadJS(mainContent);
+            mainContent.innerHTML = ` `;
+            //canvasArea.hidden = true;
+            const response = await fetch("./api/physicsSimulation", 
+                    { method: "GET",
+                        cache: "no-store"});
+            const html = await response.text();      
+            mainContent.innerHTML = mainContent.innerHTML +  html;
+            console.log("Physics Simulation loaded");
+            //const audioPage = new AudioPage({workSpace});   
+            //audioPage.loadJS(mainContent);
 
         },
         async showAudioPage(){
@@ -56,7 +52,7 @@ export  function  createApplication(){
             <h1>Audio Processing</h1>
             <p>音频处理页面</p>
         `;
-        canvasArea.hidden = true;
+        //canvasArea.hidden = true;
         const response = await fetch("./api/audio", 
                   { method: "GET",
                     cache: "no-store"});
@@ -71,13 +67,21 @@ export  function  createApplication(){
             <h1>Color 2 Gray</h1>
             <p>图像处理页面</p>
         `;
-        canvasArea.hidden = false;
+        
         const response = await fetch("./api/gray", 
                   { method: "GET",
                     cache: "no-store"});
         const html = await response.text();
        // mainContent.innerHTML = mainContent.innerHTML +  html;
         mainContent.insertAdjacentHTML("beforeend", html);
+
+        const originalCanvas = document.getElementById("originalCanvas");
+        const processedCanvas = document.getElementById("processedCanvas");
+        const ctxOriginal = originalCanvas.getContext("2d");
+        const ctxProcessed = processedCanvas.getContext("2d");
+        const canvasArea = document.getElementById("canvasArea");
+        canvasArea.hidden = false;
+
         //initGrayPage();
         const grayPage = new GrayPage({workSpace,imageProcessor,originalCanvas,processedCanvas});
         grayPage.loadJS(mainContent);
@@ -89,7 +93,7 @@ export  function  createApplication(){
             <h1>Files</h1>
             <p>文件处理</p>
         `;
-        canvasArea.hidden = true;
+        //canvasArea.hidden = true;
         const response = await fetch("./api/files", 
                   { method: "GET",
                     cache: "no-store"});
