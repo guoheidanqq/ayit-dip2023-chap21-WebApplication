@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendulum Simulating</title>
+</head>
+<body>
+
+    <button id ="restartButton" class = "button" onclick = "Restart()"> Restart</button>
+    <button id = "runButton" class = "button" onclick = "Run()"> Run </button>
+    <button id = "stepsButton" class = "button" onclick = "UseStepSimulating()">Use Steps</button>
+    <p>
+        sub steps:
+        <input type="range" min="0" max="100" value="20" id = "stepsSlider" class = "slider">
+        <span id = "steps">100</span>
+    </p>
+    
+    <canvas id = "physicsCanvas" style = "border:2px solid"> </canvas>
+
+
+    <script>
+    var canvas = document.getElementById("physicsCanvas");
+    var g = canvas.getContext("2d");
+    canvas.width = window.innerWidth-20 ;
+    canvas.height = window.innerHeight-100 ;
+    
+    var physicsMinWidth = 20.0 ;//meters 
+    var scale = Math.min(canvas.height,canvas.width)/physicsMinWidth ;
+    var PhysicsWidth  = canvas.width/scale ;
+    var PhysicsHeight = canvas.height/scale ;
+
+    var masses = [0.3,0.3,0.3];
+    var  angles = [0.0, Math.PI/2,Math.PI/3];
+    var lengthes = [3,3 ,3];
+    
+
+
+    class Vec2{
+
+        constructor(x = 0.0,y = 0.0){
+            this.x = x;
+            this.y = y;
+        }
+
+        set(vec){
+            this.x = vec.x;
+            this.y = vec.y;
+            return this;
+        }
+
+        clone(){
+            return new Vec2(this.x,this.y);
+        }
+
+        add(vec, s = 1.0){
+            this.x = this.x + vec.x*s;
+            this.y = this.y + vec.y*s;
+            return  this;
+
+        }
+
+        sub(vec, s = 1.0){
+            this.x = this.x - vec.x * s;
+            this.y = this.y - vec.y * s;
+            return this;
+            
+        }
+
+        addVec2(a,b){
+            this.x = a.x + b.x;
+            this.y = a.y + b.y;
+            return this;
+        }
+
+        subVec2(a,b){
+            this.x = a.x - b.x;
+            this.y = a.y - b.y;
+            return this;
+
+        }
+
+        length(){
+            
+            return Math.sqrt(this.x*this.x + this.y*this.y);
+        }
+
+        dot(vec){
+            return this.x * vec.x + this.y * vec.y;
+
+        }
+
+        normalize(){
+            if(this.length()>1e-6){
+                this.scale(1/this.length());
+                return this;
+            }
+
+        }
+        scale(s){
+            this.x = this.x * s;
+            this.y = this.y * s ;
+            return this;
+        }
+
+
+
+    };
+
+
+    class Pendulum{
+        constructor(masses,lengthes, angles){
+            this.masses = [0];
+            this.angles = [0];
+            this.lengthes =[0];
+            this.theta = [0];
+            this.omega = [0];
+            
+            this.positions = [new Vec2(0,0)];
+            this.prepositions = [new Vec2(0,0)];
+            this.velocities = [new Vec2(0,0)];
+            this.trails = [new Vec2(0.0,0.0)];
+            
+
+             var x = 0; 
+             var y = 0; 
+            for(var i = 0; i<masses.length; i++){
+                this.masses.push(masses[i]);
+                this.angles.push(angles[i]);
+                this.lengthes.push(lengthes[i]);
+                var len = lengthes[i];
+                x = x + len * Math.cos(angles[i]);
+                y = y + len * Math.sin(angles[i]);
+                this.positions.push(new Vec2(x,y));
+                this.prepositions.push(new Vec2(x,y));
+                this.velocities.push(new Vec2(0,0));
+                this.theta.push(this.angles[i]-Math.PI/2);
+                this.omega.push(0);
+            }
+
+            this.NUM = this.masses.length;
+            this.trails[0].set(this.positions[this.NUM-1]);
+
+        }
+
+
+        UseStepSimulating(gravity,deltaT,numSteps){
+            var NUM_STEPS  = numSteps;
+            var dt = deltaT/NUM_STEPS
+            for(var i = 0; i < NUM_STEPS; i++){
+                this.simulating(gravity,dt);
+
+            }
+
+        }
+
+
+
+        simulatingAnalytic(gravity,deltaT){
+            var l1 = this.lengthes[1];
+            var l2 = this.lengthes[2];
+            var l3 = this.lengthes[3];
+            var m1 = this.masses[1];
+            var m2 = this.masses[2];
+            var m3 = this.masses[3];
+            var g = gravity;
+            var t1 = this.theta[1];
+            var t2 = this.theta[2];
+            var t3 = this.theta[3];
+            var w1 = this.omega[1];
+            var w2 = this.omega[2];
+            var w3 = this.omega[3];
+
+        }
+
+        simulating(gravity, deltaT){
+
+            for(var i = 1; i < this.NUM; i++){
+                (this.velocities[i]).add(gravity,deltaT);
+                var velocity = this.velocities[i];
+                this.prepositions[i].set(this.positions[i]);
+                (this.positions[i]).add(velocity,deltaT);
+                
+
+            }
+
+
+            for(var i = 1; i< this.NUM; i++){
+
+                var lenV = new Vec2(0,0);
+                lenV.subVec2(this.positions[i],this.positions[i-1]);
+                var len = lenV.length();
+                var LEN = this.lengthes[i];
+                var n = lenV.clone().normalize();
+                var w0 = 0;
+                if(this.masses[i-1]>0.0){
+                    w0 = 1/this.masses[i-1];
+                }
+                var w1 = 0;
+                if(this.masses[i] > 0.0){
+                    w1 = 1/this.masses[i];
+                }
+                var deltaX0 = n.clone().scale((w0/(w0+w1))*(len-LEN))
+                var deltaX1 = n.clone().scale((-w1/(w0+w1))*(len-LEN));
+                this.positions[i-1].add(deltaX0);
+                this.positions[i].add(deltaX1);
+
+
+            }
+
+
+            for(var i = 1; i< this.NUM; i++){
+                var currentPosition = this.positions[i].clone();
+                var prePosition = this.prepositions[i].clone();
+                var result = new Vec2(0,0);
+                result.subVec2(currentPosition,prePosition);
+                result.scale(1/deltaT);
+                this.velocities[i].set(result);
+            }
+            
+            var trail = new Vec2(this.positions[this.NUM-1].x,this.positions[this.NUM-1].y);
+            this.trails.push(trail);
+
+        }
+
+        draw(){
+
+            g.clearRect(0,0,canvas.width,canvas.height);
+            
+            g.beginPath();
+            g.strokeStyle="#0000ff";
+            g.lineWidth=4;           
+            var centerV = new Vec2(Scene.SimWidth/2.0,Scene.SimHeight/2.0);
+            var acturalV = centerV.clone().add(this.positions[0]);
+ 
+            var cx = CanvasX(acturalV);
+            var cy = CanvasY(acturalV);
+            g.moveTo(cx, cy);
+            var NUM = this.positions.length;
+            for (var i = 1; i < NUM; i++){
+                var acturalV = centerV.clone().add(this.positions[i]); 
+                var cx = CanvasX(acturalV);
+                var cy = CanvasY(acturalV);
+                g.lineTo(cx, cy);   
+               
+            }             
+            g.stroke(); 
+
+
+            g.beginPath();
+            g.fillStyle= "#ff0000";
+            for(var i = 1; i<NUM;i++){
+            var acturalV = centerV.clone().add(this.positions[i]);
+            var cx = CanvasX(acturalV);
+            var cy = CanvasY(acturalV);
+            var radius = Scene.pendulum.masses[i];
+            g.arc(cx,cy,scale*radius,0,2*Math.PI);
+            g.closePath();
+            g.fill();
+            }
+
+            //draw trails
+            g.beginPath();
+            g.strokeStyle="#00ff00";
+            g.lineWidth=1; 
+            var acturalV = centerV.clone().add(this.trails[0]); 
+            var cx = CanvasX(acturalV);
+            var cy = CanvasY(acturalV);
+            g.moveTo(cx, cy);
+            var NUM = this.trails.length;
+            for (var i = 1; i < NUM; i++){
+                var acturalV = centerV.clone().add(this.trails[i]); 
+                var cx = CanvasX(acturalV);
+                var cy = CanvasY(acturalV);
+                g.lineTo(cx, cy);   
+               
+            }             
+            g.stroke(); 
+
+
+
+
+        }
+
+    };
+
+
+class Scene {
+
+    static G = new Vec2(0.0,-9.8);
+    static deltaT = 1/60.0;
+    static SimWidth = PhysicsWidth;
+    static SimHeight = PhysicsHeight;
+    static NUM_STEPS = 100;
+    static pendulum = new Pendulum(masses,lengthes, angles);
+    static isSimulating = false;
+    static isUseStepSimulating = false;
+
+    static InitScene(){
+        Scene.UpdateSceneParameters();
+        window.addEventListener("resize",resizeEventHandler,false);
+
+    }
+
+    
+
+    static UpdateSceneParameters(){
+        canvas.width = window.innerWidth-20 ;
+        canvas.height = window.innerHeight-100 ;        
+        physicsMinWidth = 20.0 ;//meters 
+        scale = Math.min(canvas.height,canvas.width)/physicsMinWidth ;
+        PhysicsWidth  = canvas.width/scale ;
+        PhysicsHeight = canvas.height/scale ;
+        Scene.SimWidth = PhysicsWidth;
+        Scene.SimHeight = PhysicsHeight;
+        Scene.pendulum = new Pendulum(masses,lengthes,angles);
+
+    
+    }
+
+
+    static Draw(){    
+        Scene.pendulum.draw();
+    }
+
+    static PhysicsSimulating(){
+        if(Scene.isSimulating  ){
+            
+            if(Scene.isUseStepSimulating){
+                Scene.pendulum.UseStepSimulating(Scene.G,Scene.deltaT,Scene.NUM_STEPS);
+
+            }
+            else{
+                Scene.pendulum.simulating(Scene.G,Scene.deltaT);
+            }
+            
+
+        }
+
+        
+
+
+    }
+    };
+
+class UI{    
+    constructor(){
+        this.runButton = document.getElementById("runButton");
+        this.restartButton = document.getElementById("restartButton");
+        this.stepsButton = document.getElementById("stepsButton");
+        this.stespSlider = document.getElementById("stepsSlider");
+
+    }
+    
+    update(){
+        if(Scene.isUseStepSimulating){
+        this.stepsButton.innerHTML ="Using Steps Simulating";
+        }
+        else {
+        this.stepsButton.innerHTML = "No Steps Simulating";
+        }
+
+        if(Scene.isSimulating){
+        this.runButton.innerHTML = "Pause";
+        }
+        else{
+        this.runButton.innerHTML = "Run";
+        }
+        console.log(this.stespSlider.value);
+        Scene.NUM_STEPS = this.stespSlider.value;
+    }
+};
+
+var ui = new UI();
+
+
+
+
+function CanvasX(simPosition){
+    return simPosition.x * scale;
+}
+function CanvasY(simPosition){
+    return canvas.height - simPosition.y *scale;
+}
+
+
+
+function Run(){
+    console.log("run");
+    Scene.isSimulating  = ! Scene.isSimulating;
+    var button = document.getElementById("runButton");
+    console.log(button);
+    ui.update();
+}
+
+function UseStepSimulating(){
+    console.log("Use step simulating");
+    var button = document.getElementById("stepsButton");
+    Scene.isUseStepSimulating = ! Scene.isUseStepSimulating;
+    ui.update();
+    
+
+}
+
+function Restart(){
+    console.log("restart");
+    Scene.InitScene();
+    Scene.isSimulating = false;
+    Scene.isSimulating = false;
+    ui.update();
+
+}
+
+
+
+function Rendering(){           
+    Scene.Draw();
+
+}
+
+function PhysicsSimulating(){
+    
+    Scene.PhysicsSimulating();
+
+}
+
+function resizeEventHandler(){
+
+Scene.UpdateSceneParameters();
+
+}
+
+function Tick(){
+    PhysicsSimulating();
+    Rendering();
+    requestAnimationFrame(Tick);
+}
+
+Scene.InitScene();
+Tick();
+
+    </script>
+
+
+
+</body>
+</html>

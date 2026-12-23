@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billiard Game</title>
+</head>
+<body>
+    
+    <canvas id = "physicsCanvas" style = "border:2px solid"> </canvas>
+
+    <script>
+        var canvas = document.getElementById("physicsCanvas");
+        var g = canvas.getContext("2d");
+        canvas.width = window.innerWidth-20 ;
+        canvas.height = window.innerHeight-100 ;
+        
+        var physicsMinWidth = 20.0 ;//meters 
+        var scale = Math.min(canvas.height,canvas.width)/physicsMinWidth ;
+        var PhysicsWidth  = canvas.width/scale ;
+        var PhysicsHeight = canvas.height/scale ;
+        var deltaT = 1.0/60.0;
+        
+
+
+
+
+
+
+
+        class Vec2{
+
+            constructor(x = 0.0,y = 0.0){
+                this.x = x;
+                this.y = y;
+            }
+
+            set(vec){
+                this.x = vec.x;
+                this.y = vec.y;
+                return this;
+            }
+
+            clone(){
+                return new Vec2(this.x,this.y);
+            }
+
+            add(vec, s = 1.0){
+                this.x = this.x + vec.x*s;
+                this.y = this.y + vec.y*s;
+                return  this;
+
+            }
+
+            sub(vec, s = 1.0){
+                this.x = this.x - vec.x * s;
+                this.y = this.y - vec.y * s;
+                return this;
+                
+            }
+
+            addVec2(a,b){
+                this.x = a.x + b.x;
+                this.y = a.y + b.y;
+                return this;
+            }
+            
+            subVec2(a,b){
+                this.x = a.x - b.x;
+                this.y = a.y - b.y;
+                return this;
+
+            }
+
+            length(){
+                
+                return Math.sqrt(this.x*this.x + this.y*this.y);
+            }
+
+            dot(vec){
+                return this.x * vec.x + this.y * vec.y;
+
+            }
+
+            normalize(){
+                if(this.length()>1e-6){
+                    this.scale(1/this.length());
+                    return this;
+                }
+
+            }
+            scale(s){
+                this.x = this.x * s;
+                this.y = this.y * s ;
+                return this;
+            }
+
+
+
+        };
+
+        class Sphere{
+            constructor(position,velocity,radius,mass){
+                this.position = position.clone();
+                this.velocity = velocity.clone();
+                this.radius = radius;
+                this.mass = mass;
+            }
+
+            simulating(gravity,deltaT){
+                this.velocity.add(gravity,deltaT);
+                this.position.add(this.velocity,deltaT);
+            }
+
+
+
+        };
+ 
+
+        class Scene {
+
+            static G = new Vec2(0.0,-9.8);
+            static deltaT = 1.0/60.0;
+            static spheres=[];
+            static restitution = 1.0;
+            static SimWidth = PhysicsWidth;
+            static SimHeight = PhysicsHeight;
+            
+            static InitScene(){
+                var NUM = 20;
+                for(var i = 0; i< NUM; i++){
+
+                    var radius = 0.5 + Math.random() * 0.5;
+                    var mass = Math.PI * radius *radius;
+                    var position = new Vec2(Math.random()*Scene.SimWidth,Math.random()*Scene.SimHeight);
+                    var velocity = new Vec2(2.0 + Math.random()*2.0,2.0 + Math.random()*2.0);
+                    Scene.spheres.push(new Sphere(position,velocity,radius,mass));
+                }
+            }
+
+
+            static Draw(){
+                g.clearRect(0,0,canvas.width,canvas.height);
+                g.fillStyle = "#00FF00";
+           
+                for(var i = 0; i < Scene.spheres.length; i++){
+                    g.beginPath();
+                    g.arc(CanvasX(Scene.spheres[i].position),CanvasY(Scene.spheres[i].position),
+                    scale*Scene.spheres[i].radius,0,2*Math.PI);
+                    g.closePath();
+                    g.fill(); 
+                }
+
+            }
+
+            static PhysicsSimulating(){
+                for(var i = 0; i < Scene.spheres.length;i++){
+                    Scene.spheres[i].simulating(Scene.G,Scene.deltaT);
+                }
+
+                Scene.HandlingWallCollision();
+                Scene.HandlingSpheresCollision();
+            }
+
+            static HandlingSpheresCollision(){
+                for(var i = 0; i< Scene.spheres.length;i++){
+                    for (var j =i+1; j<Scene.spheres.length; j++){
+                        var sphereA = Scene.spheres[i];
+                        var sphereB = Scene.spheres[j];
+                        console.log(sphereA);
+                        Scene.HandlingTwoSpheresCollision(sphereA,sphereB,Scene.restitution);
+
+                    }
+                }
+            }
+
+            static HandlingWallCollision(){
+
+                for(var i = 0; i < Scene.spheres.length; i++){
+                    var sphere = Scene.spheres[i];
+                    if(sphere.position.x > Scene.SimWidth){
+                    sphere.velocity.x = -sphere.velocity.x;
+                    sphere.position.x = Scene.SimWidth-sphere.radius;
+                    }
+                    if(sphere.position.x<0){
+                        sphere.velocity.x = - sphere.velocity.x;
+                        sphere.position.x = sphere.radius;
+                    }
+                    if(sphere.position.y<0){
+                        sphere.velocity.y = - sphere.velocity.y;
+                        sphere.position.y = sphere.radius;
+                    }
+                    if(sphere.position.y>Scene.SimHeight){
+                        sphere.velocity.y = - sphere.velocity.y;
+                        sphere.y = Scene.SimHeight-sphere.radius;
+                    }
+                }
+
+               
+            }
+
+            static HandlingTwoSpheresCollision(sphereA,sphereB,restitution){
+
+                 var ma = sphereA.mass;
+                 var mb = sphereB.mass;
+                 var va = sphereA.velocity;
+                 var vb = sphereB.velocity;
+                 var dir_AB = new Vec2();
+                 var A = sphereA.position;
+                 var B = sphereB.position;
+                 var rA = sphereA.radius;
+                 var rB = sphereB.radius;
+                 dir_AB.subVec2(B,A);
+                 var d = dir_AB.length();
+                 var n = dir_AB.normalize();
+                                  
+                 if(d == 0 || d > rA + rB ){
+                    return ;
+                 }
+
+                 var restore_position = (rA+rB - d)/2;
+
+                 sphereA.position.add(n,-restore_position);
+                 sphereB.position.add(n,restore_position);
+
+                 
+                 var va1 = va.dot(n);
+                 var vb1 = vb.dot(n);
+                 var va2_V = va.clone().sub(n,va1);
+                 var vb2_V = vb.clone().sub(n,vb1);
+
+                 var va1_new = (ma*va1 + mb*vb1 - mb*(va1-vb1)*restitution)/(ma+mb);
+                 var vb1_new = (ma*va1 + mb*vb1 - ma*(vb1-va1)*restitution)/(ma+mb);
+                 var va1_new_V = n.clone().scale(va1_new);
+                 var vb1_new_V = n.clone().scale(vb1_new);
+
+                 sphereA.velocity.addVec2(va1_new_V,va2_V);
+                 sphereB.velocity.addVec2(vb1_new_V,vb2_V);
+
+            }
+
+
+          };
+
+
+
+
+
+
+        function CanvasX(simPosition){
+            return simPosition.x * scale;
+        }
+        function CanvasY(simPosition){
+            return canvas.height - simPosition.y *scale;
+        }
+
+
+        function Rendering(){           
+            Scene.Draw();
+
+        }
+
+        function PhysicsSimulating(){
+            
+            Scene.PhysicsSimulating();
+
+        }
+
+        function Tick(){
+            PhysicsSimulating();
+            Rendering();
+            requestAnimationFrame(Tick);
+        }
+
+        Scene.InitScene();
+        Tick();
+        
+
+
+
+    </script>
+
+    
+</body>
+</html>
