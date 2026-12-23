@@ -23,6 +23,10 @@ export  function  createApplication(){
             console.log('Starting application...');
             this.registerNavLinks();
         },
+
+
+
+        
         async showHomePage(){
             mainContent.innerHTML = `
             <h1>Hello, DIPWeb!</h1>
@@ -31,6 +35,22 @@ export  function  createApplication(){
         canvasArea.hidden = false;
         }
         ,
+
+        async showPhysicsSimulation(){
+            mainContent.innerHTML = `
+            <h1>Physics Simulation</h1>
+            <p>物理模拟</p>
+        `;
+        canvasArea.hidden = true;
+        const response = await fetch("./api/physicsSimulation", 
+                  { method: "GET",
+                    cache: "no-store"});
+        const html = await response.text();      
+        mainContent.innerHTML = mainContent.innerHTML +  html;
+        //const audioPage = new AudioPage({workSpace});   
+        //audioPage.loadJS(mainContent);
+
+        },
         async showAudioPage(){
             mainContent.innerHTML = `
             <h1>Audio Processing</h1>
@@ -110,6 +130,9 @@ export  function  createApplication(){
                         const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
                         filesPage.loadJS(mainContent);
 
+                    }
+                    else if (page === "physicsSimulation") {
+                        await this.showPhysicsSimulation();
                     }
     
                 });

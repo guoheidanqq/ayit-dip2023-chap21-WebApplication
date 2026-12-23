@@ -30,6 +30,14 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 JS_DIR = FRONTEND_DIR / "js"
 IMAGE_EXAMPLES_DIR = BASE_DIR / "imageExamples"
 CSS_DIR = FRONTEND_DIR / "css"
+PHYSICS_SIMULATION_DIR = FRONTEND_DIR / "physicsSimulation"
+
+app.mount(
+    "/physicsSimulation",
+    StaticFiles(directory=str(PHYSICS_SIMULATION_DIR)),
+    name="physics-simulation"
+)
+
 app.mount(
     "/css",
     StaticFiles(directory=str(CSS_DIR)),
@@ -89,6 +97,16 @@ def get_image_examples():
     }
 
 
+@app.get("/api/physicsSimulation")
+def filesHtmlResponse():
+    filesPath = FRONTEND_DIR / "physicsSimulation.html"
+    filesPageFileResponse = FileResponse(filesPath,
+                                    headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        })
+    return filesPageFileResponse
 
 
 @app.get("/api/audio")
