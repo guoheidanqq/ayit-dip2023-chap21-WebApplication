@@ -19,6 +19,12 @@ main {
     color: #2566c7;
 }
 
+
+/* =========================
+   Image Processing Panel
+========================= */
+
+
 #canvasArea {
     display: flex;
     gap: 30px;
@@ -37,6 +43,14 @@ main {
 #processedCanvas {
     border: 2px solid blue;
 }
+
+
+
+
+/* =========================
+   Files Page
+========================= */
+
 /* 示例图片列表 */
 .sample-image-list {
     display: grid;
@@ -65,4 +79,43 @@ main {
 .sample-image-item p {
     text-align: center;
     overflow-wrap: anywhere;
+}
+
+
+/* =========================
+   Info Panel
+========================= */
+#canvasAreaInfoPanel {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+#infoPanel {
+    width: 220px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#thumbnailPanel,
+#histogramPanel,
+#statisticsPanel {
+    width: 100%;
+}
+
+#thumbnailCanvas,
+#histogramCanvas {
+    display: block;
+    max-width: 100%;
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 12px;
 }

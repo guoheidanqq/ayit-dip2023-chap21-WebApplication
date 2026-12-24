@@ -66,10 +66,7 @@ export  function  createApplication(){
 
         },
         async  showGrayPage(){
-            mainContent.innerHTML = `
-            <h1>Color 2 Gray</h1>
-            <p>图像处理页面</p>
-        `;
+            mainContent.innerHTML = `  `;
         
         const response = await fetch("./api/gray", 
                   { method: "GET",

@@ -1,31 +1,78 @@
-<!-- VERSION: NEW_GRAY_001 -->
-
-<h2>Color 2 Gray new version 20261214</h2>
 <!-- 原始图像 -->
 <div style="display: flex; flex-direction: column; gap: 30px;">
 
+<div id = "canvasAreaInfoPanel" >
 
 
-<div id="canvasArea" hidden>
-    <div>
-        <h3>Original Image</h3>
-        <canvas id="originalCanvas"
-            width="512"
-            height="512"
-            >
-        </canvas>                               
-    </div>
-            <!-- 处理后的图像 -->
-    <div>
-        <h3>Processed Image</h3>
-        <canvas id="processedCanvas"
-            width="512"
-            height="512"
-            >
-        </canvas>
-    </div>
+    <div id="canvasArea" hidden>
+
+        <div>
+            <h3>Original Image</h3>
+            <canvas id="originalCanvas"
+                width="256"
+                height="256"
+                >
+            </canvas>                               
+        </div>
+                <!-- 处理后的图像 -->
+        <div>
+            <h3>Processed Image</h3>
+            <canvas id="processedCanvas"
+                width="256"
+                height="256"
+                >
+            </canvas>
+        </div>
+    </div>  
+
+    <div id="infoPanel">
+
+        <!-- Thumbnail Panel -->
+        <div id="thumbnailPanel">
+            <h5>Navigator</h5>
+            <canvas id="thumbnailCanvas"
+                    width="180"
+                    height="180">
+            </canvas>
+        </div>
+
+        <!-- Histogram Panel -->
+        <div id="histogramPanel">
+            <h5>Histogram</h5>
+            <canvas id="histogramCanvas"
+                    width="256"
+                    height="160">
+            </canvas>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div id="statisticsPanel">
+            <h5>Statistics</h5>
+
+            <div class="stat-item">
+                <span>Width</span>
+                <span id="imageWidth">--</span>
+            </div>
+
+            <div class="stat-item">
+                <span>Height</span>
+                <span id="imageHeight">--</span>
+            </div>
+
+            <div class="stat-item">
+                <span>Global Min</span>
+                <span id="imageMin">--</span>
+            </div>
+
+            <div class="stat-item">
+                <span>Global Max</span>
+                <span id="imageMax">--</span>
+            </div>
+        </div>
+    </div> 
+  
 </div>
-    
+
 <div style="display: flex; gap: 10px; align-items: center;">
     <div>
     
@@ -54,9 +101,8 @@
         </button>
         <button id="gaussianBlurButton" style="margin-top: 8px;">Gaussian Blur</button>
     </div>
-
-</div>    
-
+    
+</div>
 
 </div>
 
