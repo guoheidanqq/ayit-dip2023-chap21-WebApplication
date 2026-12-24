@@ -33,6 +33,13 @@ export class PhysicsSimulationPage{
             this.simulationViewer.hidden = false;
 
         });
+
+
+        this.backButton.addEventListener("click", () => {
+            this.simulationFrame.src = "";
+            this.simulationList.hidden = false;
+            this.simulationViewer.hidden = true;
+        });
     }
 
 
