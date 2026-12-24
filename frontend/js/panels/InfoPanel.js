@@ -6,6 +6,11 @@ export class InfoPanel{
 
     }
 
-    
+    addEventListener(){
+
+    }
+
+
+
 
 }
