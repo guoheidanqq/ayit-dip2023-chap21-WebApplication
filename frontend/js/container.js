@@ -1,5 +1,6 @@
 import { GrayPage } from "./pages/GrayPage.js";
 import { AudioPage } from "./pages/AudioPage.js";
+import { PhysicsSimulationPage } from "./pages/PhysicsSimulationPage.js";
 import { Workspace } from "./workspace/Workspace.js";
 import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
@@ -43,8 +44,10 @@ export  function  createApplication(){
             const html = await response.text();      
             mainContent.innerHTML = mainContent.innerHTML +  html;
             console.log("Physics Simulation loaded");
-            //const audioPage = new AudioPage({workSpace});   
-            //audioPage.loadJS(mainContent);
+
+            const physicsSimulationPage = new PhysicsSimulationPage({workSpace});   
+            physicsSimulationPage.loadJS(mainContent);
+
 
         },
         async showAudioPage(){
