@@ -16,11 +16,11 @@ export class HistPanel{
 
     }
 
-    handler(eventData){
+    async handler(eventData){
         this.imageDocument = eventData.imageDocument;
         console.log("HistPanel handler is working ");
         console.log(this.imageDocument);
-        const histDict = this.updateState(this.imageDocument);
+        const histDict = await this.updateState(this.imageDocument);
         console.log(histDict);
     }
 
