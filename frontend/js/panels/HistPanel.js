@@ -28,11 +28,7 @@ export class HistPanel{
         const imageData = imageDocument.imageData;
         const operationName = "histogram"
         const operationParams= {};
-        const response = this.imageProcessor.getHistogramResponse(imageData,operationName, operationParams);
-        if(response.ok==false){
-            throw new Error("Histogram operation failed");
-        }
-        const histDict = response.json();
+        const histDict = this.imageProcessor.getHistogramDict(imageData,operationName, operationParams);        
         return histDict;
       
 
