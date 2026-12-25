@@ -24,7 +24,7 @@ export class HistPanel{
         console.log(histDict);
     }
 
-    updateState(imageDocument){
+    async updateState(imageDocument){
         const imageData = imageDocument.imageData;
         const operationName = "histogram"
         const operationParams= {};
