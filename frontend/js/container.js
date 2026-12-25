@@ -5,19 +5,23 @@ import { Workspace } from "./workspace/Workspace.js";
 import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
 import {FilesPage} from "./pages/FilesPage.js";
+import { EventBus } from "./core/EventBus.js";
 export  function  createApplication(){
 
     
     const mainContent = document.getElementById("mainContent");
     
     const navLinks = document.querySelectorAll("[data-page]");
-    const workSpace  = new Workspace();
+    
     const imageServiceClient = new ImageServiceClient();
     const imageProcessor = new ImageProcessor(imageServiceClient);
+    const eventBus = new EventBus();
+    const workSpace  = new Workspace({eventBus});
 
 
     const app = {
         workSpace: workSpace,
+        eventBus: eventBus,
         start: function(){
             console.log('Starting application...');
             this.registerNavLinks();
@@ -83,7 +87,7 @@ export  function  createApplication(){
         canvasArea.hidden = false;
 
         //initGrayPage();
-        const grayPage = new GrayPage({workSpace,imageProcessor,originalCanvas,processedCanvas});
+        const grayPage = new GrayPage({workSpace,eventBus,imageProcessor,originalCanvas,processedCanvas});
         grayPage.loadJS(mainContent);
        
         }

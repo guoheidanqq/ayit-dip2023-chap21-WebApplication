@@ -1,10 +1,12 @@
 import { ImageDocument } from "../documents/ImageDocument.js";
 import { Document } from "../documents/Document.js";
 import { ImageDocumentRender } from "../renderers/ImageDocumentRender.js";
+import { Events } from "../core/Events.js";
 export class Workspace {
-    constructor(){
-
+    constructor(options){
+        
         this.activeDocument = null;
+        this.eventBus = options.eventBus;
 
         
     }
@@ -13,5 +15,6 @@ export class Workspace {
         this.activeDocument = document;
         console.log("open document");
         console.log(this.activeDocument.name,this.activeDocument);
+        this.eventBus.dispatchEvent(Events.FILE_OPEN,this.activeDocument);
     }
 }

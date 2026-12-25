@@ -8,11 +8,15 @@ console.log("GRAY PAGE VERSION 20261216 TEST 02");
 export  class GrayPage{
 
     constructor(options){
+        this.workSpace = options.workSpace;
+        this.eventBus = options.eventBus;
+
+
         this.originalCanvas = options.originalCanvas;
         this.processedCanvas = options.processedCanvas;
         this.ctxOriginal = this.originalCanvas.getContext('2d');
         this.ctxProcessed = this.processedCanvas.getContext('2d');
-        this.workSpace = options.workSpace;
+        
         this.imageProcessor = options.imageProcessor;
 
         this.selectedImageFile = null;
@@ -20,6 +24,10 @@ export  class GrayPage{
        
         this.originalRenderer = new ImageDocumentRender(this.originalCanvas); 
         this.processedRenderer = new ImageDocumentRender(this.processedCanvas); 
+        this.infoPanel = new InfoPanel({eventBus:this.eventBus});
+        this.histPanel = new HistPanel({eventBus:this.eventBus});
+        this.statsPanel = new StatsPanel({eventBus:this.eventBus});
+
 
         
     }
