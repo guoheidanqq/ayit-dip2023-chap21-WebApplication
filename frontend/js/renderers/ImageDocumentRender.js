@@ -11,6 +11,7 @@ export class ImageDocumentRender{
        const imageData = imageDocument.imageData;
 
        const { width, height, data } = imageData;
+       console.log("imagedocument rendering begin");
      
 
        console.log("Width:", width);
