@@ -1,7 +1,7 @@
 import {Events} from '../core/Events.js';
 import { EventBus } from '../core/EventBus.js';
 
-export class InfoPanel{
+export class ThumbnailPanel{
 
 
     constructor(options){
@@ -19,6 +19,12 @@ export class InfoPanel{
         this.imageDocument = eventData.imageDocument;
         console.log("Info Panel handler is working ");
         console.log(this.imageDocument);
+        this.numpyArray = this.imageDocument.numpyArray;
+        console.log(this.numpyArray.shape);
+        console.log(this.numpyArray.dtype);
+
+        
+        
 
 
 

@@ -1,6 +1,24 @@
 import { NumpyArray } from "./NumpyArray.js";
 
 export class NumpyFactory {
+    static fromImageData(imageData) {
+
+        const width = imageData.width;
+        const height = imageData.height;
+        const channels = 3;
+    
+        // 获取 RGBA 像素数据
+        const data = new Uint8Array(imageData.data);
+    
+        // 创建 NumpyArray
+        const numpyData = new NumpyArray(
+            data,
+            [height, width, channels],
+            "uint8"
+        );
+    
+        return numpyData;
+    }
 
     static async fromAudioFile(file) {
 

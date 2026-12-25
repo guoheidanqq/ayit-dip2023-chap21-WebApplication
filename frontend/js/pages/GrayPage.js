@@ -2,7 +2,7 @@ import { ImageDocument } from "../documents/ImageDocument.js";
 import { ImageDocumentRender } from "../renderers/ImageDocumentRender.js"; 
 import { HistPanel } from "../panels/HistPanel.js";
 import { StatsPanel } from "../panels/StatsPanel.js";
-import { InfoPanel } from "../panels/InfoPanel.js";
+import { ThumbnailPanel } from "../panels/InfoPanel.js";
 
 console.log("GRAY PAGE VERSION 20261216 TEST 02");
 export  class GrayPage{
@@ -24,7 +24,7 @@ export  class GrayPage{
        
         this.originalRenderer = new ImageDocumentRender(this.originalCanvas); 
         this.processedRenderer = new ImageDocumentRender(this.processedCanvas); 
-        this.infoPanel = new InfoPanel({eventBus:this.eventBus});
+        this.infoPanel = new ThumbnailPanel({eventBus:this.eventBus});
         this.histPanel = new HistPanel({eventBus:this.eventBus});
         this.statsPanel = new StatsPanel({eventBus:this.eventBus});
 

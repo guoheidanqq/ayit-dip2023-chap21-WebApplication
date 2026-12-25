@@ -15,6 +15,7 @@ export class Workspace {
         this.activeDocument = document;
         console.log("open document");
         console.log(this.activeDocument.name,this.activeDocument);
-        this.eventBus.dispatchEvent(Events.FILE_OPEN,this.activeDocument);
+        this.eventBus.dispatchEvent(Events.FILE_OPEN,
+            {imageDocument:this.activeDocument});
     }
 }

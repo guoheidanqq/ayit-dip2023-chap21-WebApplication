@@ -1,8 +1,10 @@
+import { NumpyFactory } from '../datatypes/NumpyFactory.js';
 import{Document} from './Document.js'
 export class ImageDocument extends Document{
     constructor(name,imageData){
         super(name,'image');
         this.imageData=imageData;
+        this.numpyArray = NumpyFactory.fromImageData(this.imageData);
 
     }
 
