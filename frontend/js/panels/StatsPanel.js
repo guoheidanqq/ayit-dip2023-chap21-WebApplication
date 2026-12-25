@@ -6,7 +6,11 @@ export class StatsPanel {
 
     constructor(options){
         this.eventBus = options.eventBus;
+        this.workSpace = options.workSpace;
+        this.imageProcessor = options.imageProcessor;
+        
         this.subscribeEvents(); 
+        
         
     }
 

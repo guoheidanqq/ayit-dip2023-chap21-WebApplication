@@ -7,11 +7,14 @@ export class ThumbnailPanel{
 
     constructor(options){
         this.eventBus = options.eventBus;
+        this.workSpace = options.workSpace;
+        this.imageProcessor = options.imageProcessor;
         this.subscribeEvents(); 
         this.thumbnailCanvas = document.getElementById("thumbnailCanvas");
         console.log(this.thumbnailCanvas);
         this.thumbnailCtx = this.thumbnailCanvas.getContext("2d"); 
-        this.render = new ImageDocumentRender(this.thumbnailCanvas);
+        this.renderer = new ImageDocumentRender(this.thumbnailCanvas);
+        this.syncState();
         
     }
 
@@ -27,12 +30,11 @@ export class ThumbnailPanel{
         this.numpyArray = this.imageDocument.numpyArray;
         console.log(this.numpyArray.shape);
         console.log(this.numpyArray.dtype);
-        this.render.render(this.imageDocument);
+        this.renderer.render(this.imageDocument);
+    }
 
-        
-        
-
-
+    syncState(){
+        this.renderer.render(this.workSpace.activeDocument);
 
     }
 

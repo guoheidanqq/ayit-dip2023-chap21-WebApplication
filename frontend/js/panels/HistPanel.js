@@ -5,6 +5,8 @@ export class HistPanel{
 
     constructor(options){
         this.eventBus = options.eventBus;
+        this.workspace = options.workspace;
+        this.imageProcessor = options.imageProcessor;
         this.subscribeEvents(); 
         
     }
@@ -18,6 +20,21 @@ export class HistPanel{
         this.imageDocument = eventData.imageDocument;
         console.log("HistPanel handler is working ");
         console.log(this.imageDocument);
+        const histDict = this.updateState(this.imageDocument);
+        console.log(histDict);
+    }
+
+    updateState(imageDocument){
+        const imageData = imageDocument.imageData;
+        const operationName = "histogram"
+        const operationParams= {};
+        const response = this.imageProcessor.process(imageData,operationName, operationParams);
+        if(response.ok==false){
+            throw new Error("Histogram operation failed");
+        }
+        const histDict = response.json();
+        return histDict;
+      
 
 
 

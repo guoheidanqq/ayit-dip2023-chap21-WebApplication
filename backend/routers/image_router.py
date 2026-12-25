@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, Response, UploadFile, File, HTTPException, Form
+from fastapi.responses import JSONResponse
 from fastapi import Body
 from pathlib import Path
 from io import BytesIO
@@ -56,6 +57,11 @@ async def image_processor_api(params:str=Form(...),
 
     elif operationName == "gaussian_blur":
         result = gaussian_blur_processor(imageInfos,operationParams,imageData)
+    elif operationName == "histogram":
+        result = histogram_processor(imageInfos,operationParams,imageData)
+        response = JSONResponse(content=result)
+        return response
+        
     
     resultBytes = result.tobytes()
     resultInfos = {
@@ -75,6 +81,41 @@ async def image_processor_api(params:str=Form(...),
     )
     
     return response
+
+def histogram_processor(imageInfos, operationParams, imageData):
+
+    width = imageInfos["width"]
+    height = imageInfos["height"]
+    channels = imageInfos["channels"]
+    dtype = imageInfos["dtype"]
+
+    # 将二进制数据转换为 NumPy 数组
+    image = np.frombuffer(imageData, dtype=dtype)
+
+    # 恢复图像的 HWC 结构
+    image = image.reshape(height, width, channels)
+
+    # 计算 R 通道直方图
+    histR = cv2.calcHist(
+        [image], [0], None, [256], [0, 256]
+    )
+
+    # 计算 G 通道直方图
+    histG = cv2.calcHist(
+        [image], [1], None, [256], [0, 256]
+    )
+
+    # 计算 B 通道直方图
+    histB = cv2.calcHist(
+        [image], [2], None, [256], [0, 256]
+    )
+
+    return {
+        "R": histR.flatten().tolist(),
+        "G": histG.flatten().tolist(),
+        "B": histB.flatten().tolist()
+    }
+
 
 
 def gaussian_blur_processor(imageInfos, operationParams, imageData):

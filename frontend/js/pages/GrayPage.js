@@ -24,9 +24,9 @@ export  class GrayPage{
        
         this.originalRenderer = new ImageDocumentRender(this.originalCanvas); 
         this.processedRenderer = new ImageDocumentRender(this.processedCanvas); 
-        this.infoPanel = new ThumbnailPanel({eventBus:this.eventBus});
-        this.histPanel = new HistPanel({eventBus:this.eventBus});
-        this.statsPanel = new StatsPanel({eventBus:this.eventBus});
+        this.thumbnailPanel = new ThumbnailPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
+        this.histPanel = new HistPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
+        this.statsPanel = new StatsPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
 
 
         
@@ -218,6 +218,7 @@ export  class GrayPage{
             return;
         }
         this.originalRenderer.render(activeDocument);
+        this.thumbnailPanel.renderer.render(activeDocument);
     }
 
 }

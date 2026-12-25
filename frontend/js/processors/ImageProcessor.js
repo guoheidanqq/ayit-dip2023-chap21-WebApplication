@@ -22,4 +22,9 @@ export  class ImageProcessor{
         return response;
     }
 
+    async getHistogramResponse(imageData,operationName = "histogram",operationParams={}){
+        const response = await this.process(imageData,operationName,operationParams);
+        return await this.process(imageData,"Histogram");
+    }
+
 }
