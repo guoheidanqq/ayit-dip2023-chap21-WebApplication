@@ -108,9 +108,17 @@ main {
 }
 
 #thumbnailCanvas,
-#histogramCanvas {
-    display: block;
-    max-width: 100%;
+#histogramEchart {
+    width: 100%;
+
+}
+
+#thumbnailCanvas,
+#histogramEchart {   
+    height: 200px;
+}
+#histogramEchart {   
+    height: 350px;
 }
 
 .stat-item {
