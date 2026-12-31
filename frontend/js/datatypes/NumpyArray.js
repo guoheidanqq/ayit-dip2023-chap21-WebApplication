@@ -38,6 +38,31 @@ export class NumpyArray{
     }
 
 
+
+    min() {
+        let minValue = Infinity;
+
+        for (let i = 0; i < this.data.length; i++) {
+            if (this.data[i] < minValue) {
+                minValue = this.data[i];
+            }
+        }
+
+        return minValue;
+    }
+
+    max() {
+        let maxValue = -Infinity;
+
+        for (let i = 0; i < this.data.length; i++) {
+            if (this.data[i] > maxValue) {
+                maxValue = this.data[i];
+            }
+        }
+
+        return maxValue;
+    }
+
     
 
 }

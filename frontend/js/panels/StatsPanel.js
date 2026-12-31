@@ -35,7 +35,21 @@ export class StatsPanel {
     }
 
     render(imageDocument){
+
+        const imageData = imageDocument.imageData;
+        const imageWidth = imageData.width;
+        const imageHeight = imageData.height;
+        const imageMax =    imageDocument.numpyArray.max();
+        const imageMin = imageDocument.numpyArray.min();
+        this.imageWidthSpan.textContent = imageWidth;
+        this.imageHeightSpan.textContent = imageHeight;
+        this.imageMaxSpan.textContent = imageMax;
+        this.imageMinSpan.textContent = imageMin;
         console.log("stats rendering");
+        console.log("imageWidthSpan:", this.imageWidthSpan);
+        console.log("imageHeightSpan:", this.imageHeightSpan);
+        console.log("imageMaxSpan:", this.imageMaxSpan);
+        console.log("imageMinSpan:", this.imageMinSpan);
        
 
     }

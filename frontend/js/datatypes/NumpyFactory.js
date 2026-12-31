@@ -8,14 +8,24 @@ export class NumpyFactory {
         const channels = 3;
     
         // 获取 RGBA 像素数据
-        const data = new Uint8Array(imageData.data);
+        const data = new Uint8Array(width*height*channels);
     
         // 创建 NumpyArray
         const numpyData = new NumpyArray(
             data,
             [height, width, channels],
-            "uint8"
+            "uint8",
+            "HWC"
+
         );
+
+        const sourceData = imageData.data;
+        for (let i =0,j=0; i < sourceData.length; i = i+ 4,j=j + 3) {
+            data[j] = sourceData[i];
+            data[j+1] = sourceData[i+1];
+            data[j+2] = sourceData[i+2];
+            
+        }
     
         return numpyData;
     }
