@@ -44,7 +44,7 @@ export  class GrayPage{
         console.log("Binary menu selected");
         const imageData = this.workSpace.activeDocument.imageData; // 获取当前活动文档的图像数据
         const operationName = "binary";
-        const operationParams = {"threshold":100};
+        const operationParams = {"threshold":160};
         const response = await this.imageProcessor.process(imageData,operationName,operationParams);
         // 5. 获取图像元信息
         const imageInfos = JSON.parse(
@@ -76,19 +76,19 @@ export  class GrayPage{
 
 
         const resultImageData = new ImageData(
-            resultData,
+            rgbaData,
             imageInfos.width,
             imageInfos.height
         );
 
         // 8. 更新当前活动文档
-        activeDocument.imageData = resultImageData;
+        this.workSpace.activeDocument.imageData = resultImageData;
 
         // 9. 重新打开当前文档
-        this.workSpace.openDocument(activeDocument);
+        this.workSpace.openDocument(this.workSpace.activeDocument);
 
         // 10. 重新渲染图像
-        this.processedRenderer.render(activeDocument);
+        this.processedRenderer.render(this.workSpace.activeDocument);
 
     }
     
