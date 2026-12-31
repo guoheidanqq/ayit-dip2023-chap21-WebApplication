@@ -13,8 +13,10 @@ export class StatsPanel {
         this.imageMinSpan = document.getElementById("imageMin");
         this.imageMaxSpan = document.getElementById("imageMax");
 
-        
         this.subscribeEvents(); 
+        
+        if(this.workSpace.activeDocument != null)
+            this.handler({imageDocument:this.workSpace.activeDocument});
         
         
     }
@@ -50,6 +52,16 @@ export class StatsPanel {
         console.log("imageHeightSpan:", this.imageHeightSpan);
         console.log("imageMaxSpan:", this.imageMaxSpan);
         console.log("imageMinSpan:", this.imageMinSpan);
+        const span = this.imageWidthSpan;
+
+        console.log("Text:", span.textContent);
+        console.log("Display:", getComputedStyle(span).display);
+        console.log("Visibility:", getComputedStyle(span).visibility);
+        console.log("Color:", getComputedStyle(span).color);
+        console.log("Background:", getComputedStyle(span).backgroundColor);
+        console.log("Rect:", span.getBoundingClientRect());
+        console.log("Parent:", span.parentElement);
+        console.log("Connected:", span.isConnected);
        
 
     }
