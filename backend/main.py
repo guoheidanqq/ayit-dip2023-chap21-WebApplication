@@ -33,6 +33,16 @@ CSS_DIR = FRONTEND_DIR / "css"
 PHYSICS_SIMULATION_DIR = FRONTEND_DIR / "physicsSimulation"
 
 app.mount(
+    "/frontend",
+    StaticFiles(
+        directory=str(FRONTEND_DIR),
+        html=True
+    ),
+    name="frontend"
+)
+
+
+app.mount(
     "/physicsSimulation",
     StaticFiles(directory=str(PHYSICS_SIMULATION_DIR)),
     name="physics-simulation"

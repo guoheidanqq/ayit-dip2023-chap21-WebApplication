@@ -6,9 +6,11 @@ import { ImageServiceClient } from "./services/ImageServiceClient.js";
 import { ImageProcessor } from "./processors/ImageProcessor.js";
 import {FilesPage} from "./pages/FilesPage.js";
 import { EventBus } from "./core/EventBus.js";
+import { MenuBar } from "./components/MenuBar.js";
 export  function  createApplication(){
 
-    
+    const menuBarDiv = document.getElementById("menuBar");
+    const menuBar =  new MenuBar(menuBarDiv);
     const mainContent = document.getElementById("mainContent");
     
     const navLinks = document.querySelectorAll("[data-page]");
@@ -22,8 +24,10 @@ export  function  createApplication(){
     const app = {
         workSpace: workSpace,
         eventBus: eventBus,
-        start: function(){
+        async start(){
             console.log('Starting application...');
+            await menuBar.init();
+            
             this.registerNavLinks();
         },
 
