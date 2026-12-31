@@ -7,6 +7,10 @@ export class ImageDocumentRender{
 
     }
     render(imageDocument){
+        
+        if(imageDocument == null)
+            return;
+
        // 1. 获取 ImageDocument 中的原始图像数据
        const imageData = imageDocument.imageData;
 

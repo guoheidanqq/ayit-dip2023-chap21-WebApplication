@@ -9,8 +9,7 @@ import { EventBus } from "./core/EventBus.js";
 import { MenuBar } from "./components/MenuBar.js";
 export  function  createApplication(){
 
-    const menuBarDiv = document.getElementById("menuBar");
-    const menuBar =  new MenuBar(menuBarDiv);
+
     const mainContent = document.getElementById("mainContent");
     
     const navLinks = document.querySelectorAll("[data-page]");
@@ -19,6 +18,8 @@ export  function  createApplication(){
     const imageProcessor = new ImageProcessor(imageServiceClient);
     const eventBus = new EventBus();
     const workSpace  = new Workspace({eventBus});
+    const menuBarDiv = document.getElementById("menuBar");
+    const menuBar =  new MenuBar(menuBarDiv);
 
 
     const app = {
