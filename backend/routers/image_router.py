@@ -61,6 +61,9 @@ async def image_processor_api(params:str=Form(...),
         result = histogram_processor(imageInfos,operationParams,imageData)
         response = JSONResponse(content=result)
         return response
+    elif operationName =="binary":
+        result = binary_processor(imageInfos,operationParams,imageData);
+        
         
     
     resultBytes = result.tobytes()
@@ -81,6 +84,35 @@ async def image_processor_api(params:str=Form(...),
     )
     
     return response
+def binary_processor(imageInfos, operationParams, imageData):
+
+    width = imageInfos["width"]
+    height = imageInfos["height"]
+    channels = imageInfos["channels"]
+    dtype = imageInfos["dtype"]
+
+    # 将二进制数据转换为 NumPy 数组
+    image = np.frombuffer(imageData, dtype=dtype)
+
+    # 恢复图像的 HWC 结构
+    image = image.reshape(height, width, channels)
+
+    threshold = operationParams.get("threshold", 127)
+    
+
+    result = cv2.cvtColor(image, cv2.COLOR_RGBA2GRAY)
+    _, result = cv2.threshold(result, threshold, 255, cv2.THRESH_BINARY)
+
+    return result
+def color2gray_processor(imageInfos, operationParams, imageData):
+
+    width = imageInfos["width"]
+    height = imageInfos["height"]
+    channels = imageInfos["channels"]
+    dtype = imageInfos["dtype"]
+
+    # 将二进制数据转换为 NumPy 数组
+    
 
 def histogram_processor(imageInfos, operationParams, imageData):
 

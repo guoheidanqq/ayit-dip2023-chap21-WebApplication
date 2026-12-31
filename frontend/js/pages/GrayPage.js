@@ -3,6 +3,9 @@ import { ImageDocumentRender } from "../renderers/ImageDocumentRender.js";
 import { HistPanel } from "../panels/HistPanel.js";
 import { StatsPanel } from "../panels/StatsPanel.js";
 import { ThumbnailPanel } from "../panels/ThumbnailPanel.js";
+import { Events } from "../core/Events.js";
+import { MenuEvents } from "../core/MenuEvents.js";
+
 
 console.log("GRAY PAGE VERSION 20261216 TEST 02");
 export  class GrayPage{
@@ -27,18 +30,112 @@ export  class GrayPage{
         this.thumbnailPanel = new ThumbnailPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
         this.histPanel = new HistPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
         this.statsPanel = new StatsPanel({eventBus:this.eventBus,workSpace:this.workSpace,imageProcessor:this.imageProcessor});
-
+        this.bindMenuEvents();
 
         
     }
+
+
+    handleNoise() {
+        console.log("Noise menu selected");
+    }
+    
+   async handleBinary() {
+        console.log("Binary menu selected");
+        const imageData = this.workSpace.activeDocument.imageData; // 获取当前活动文档的图像数据
+        const operationName = "binary";
+        const operationParams = {"threshold":100};
+        const response = await this.imageProcessor.process(imageData,operationName,operationParams);
+        // 5. 获取图像元信息
+        const imageInfos = JSON.parse(
+            response.headers.get("ResponseImageInfos")
+        );
+
+        // 6. 获取二进制图像数据
+        const buffer = await response.arrayBuffer();
+
+        // 7. 转换成前端 ImageData
+        const resultData = new Uint8ClampedArray(buffer);
+
+
+        
+        const grayData = resultData;
+        const rgbaData = new Uint8ClampedArray(
+            imageInfos.width * imageInfos.height * 4
+        );
+
+        for (let i = 0; i < grayData.length; i++) {
+            const index = i * 4;
+
+            rgbaData[index] = grayData[i];
+            rgbaData[index + 1] = grayData[i];
+            rgbaData[index + 2] = grayData[i];
+            rgbaData[index + 3] = 255;
+        }
+
+
+
+        const resultImageData = new ImageData(
+            resultData,
+            imageInfos.width,
+            imageInfos.height
+        );
+
+        // 8. 更新当前活动文档
+        activeDocument.imageData = resultImageData;
+
+        // 9. 重新打开当前文档
+        this.workSpace.openDocument(activeDocument);
+
+        // 10. 重新渲染图像
+        this.processedRenderer.render(activeDocument);
+
+    }
+    
+    handleMath() {
+        console.log("Math menu selected");
+    }
+    
+    handleFFT() {
+        console.log("FFT menu selected");
+    }
+    bindMenuEvents(){
+        this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK, (event) => {
+            console.log("gray page menu item clicked" +" " + event);
+            switch(event){
+                case "binary":
+                    this.handleBinary();
+                    break;
+                
+                case "noise":
+                    this.handleNoise();
+                    break;
+                
+                case "fft":
+                    this.handleFFT();
+                    break;
+                
+
+                default:
+                    console.log("not support yet" +" " + event);
+                    break;
+
+
+            }
+    
+           });
+    }
     loadJS(mainContent){
        console.log(" gray page js loaded");
+       
 
        const selectImageButton = document.getElementById("selectImageButton");
        const uploadButton = document.getElementById("uploadButton");
 
        const color2grayButton = document.getElementById("color2grayButton");   
        const gaussianBlurButton = document.getElementById("gaussianBlurButton");    
+
+       
 
        //const selectImageButton = mainContent.querySelector("#selectImageButton");
        gaussianBlurButton.addEventListener("click", async (event) => {

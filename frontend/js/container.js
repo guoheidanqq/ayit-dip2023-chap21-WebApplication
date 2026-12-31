@@ -19,7 +19,7 @@ export  function  createApplication(){
     const eventBus = new EventBus();
     const workSpace  = new Workspace({eventBus});
     const menuBarDiv = document.getElementById("menuBar");
-    const menuBar =  new MenuBar(menuBarDiv);
+    const menuBar =  new MenuBar({menuBarDiv,eventBus});
 
 
     const app = {

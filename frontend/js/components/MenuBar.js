@@ -1,7 +1,12 @@
+import { Events } from "../core/Events.js";
+import {MenuEvents} from "../core/MenuEvents.js";
+
+
 export class MenuBar{
 
-    constructor(containerDiv){
-        this.containerDiv = containerDiv;
+    constructor(options){
+        this.containerDiv = options.menuBarDiv;
+        this.eventBus = options.eventBus;
 
     }
 
@@ -21,6 +26,21 @@ export class MenuBar{
 
         // 4. 插入占位容器
         this.containerDiv.innerHTML = html;
+
+        this.containerDiv.addEventListener("click", (event) => {
+            const menuItem = event.target.closest(".menu-item");
+            if(!menuItem)
+                return;
+            console.log("menu clicked" + " "+ menuItem.dataset.menu); 
+            this.eventBus.dispatchEvent(Events.MENU_EVENTS.ITEM_CLICK,menuItem.dataset.menu);
+            
+
+
+
+        });
+
+
+
 
     }
 
