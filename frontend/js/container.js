@@ -32,10 +32,23 @@ export  function  createApplication(){
             console.log('Starting application...');
             await menuBar.init();
             this.bindGlobalMenuEvents();
+            this.bindWorkSpaceEvents();
             this.registerNavLinks();
         },
 
+        async bindWorkSpaceEvents(){
+
+            this.eventBus.addEventListener(Events.FILE_OPEN,async (imageDocument)=>{
+                await this.showGrayPage();
+
+            });
+        },
+
         async bindGlobalMenuEvents(){
+
+            
+
+
 
             this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK,async (menuName)=>{
                 console.log("Menu item clicked in app: " + menuName);
