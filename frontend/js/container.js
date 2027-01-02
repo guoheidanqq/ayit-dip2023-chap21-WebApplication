@@ -37,14 +37,12 @@ export  function  createApplication(){
 
         async bindGlobalMenuEvents(){
 
-            this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK,(menuName)=>{
+            this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK,async (menuName)=>{
                 console.log("Menu item clicked in app: " + menuName);
                 switch(menuName){
                     case "open":
                     case "open_samples":
-                        this.showFilesPage();
-                        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
-                        filesPage.loadJS(mainContent);
+                        await this.showFilesPage();
                         break;
                     default:                        
                         break;
@@ -130,6 +128,8 @@ export  function  createApplication(){
                     cache: "no-store"});
         const html = await response.text(); 
         mainContent.innerHTML = mainContent.innerHTML +  html;
+        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
+        filesPage.loadJS(mainContent);
        
         }
         ,
@@ -162,8 +162,7 @@ export  function  createApplication(){
                     }
                     else if (page === "files") {
                         await this.showFilesPage();
-                        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
-                        filesPage.loadJS(mainContent);
+
 
                     }
                     else if (page === "physicsSimulation") {
