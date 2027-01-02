@@ -25,6 +25,80 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 UPLOAD_DIR = BASE_DIR / "uploads/images"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+
+    
+    
+
+
+@router.post("/process/numpyArray")
+async def image_processor_numpyArray_api(params:str=Form(...),
+                              imageData: bytes = File(...)):
+    
+    '''
+    {
+    "operationName": "gaussian_blur",
+
+    "imageInfos: {
+        "shape":[256,256,3]
+        "dtype": "uint8",
+        "layout": "HWC"
+    },
+
+    "operationParams": {
+        "sigma": 1.5,
+        "kernel_size": 5
+    }
+}
+    '''
+    request = json.loads(params)
+    imageInfos = request["imageInfos"]
+    operationName = request["operationName"]   
+    operationParams = request["operationParams"]
+    shape = imageInfos["shape"]
+    dtype = imageInfos["dtype"]
+    numpyData = np.frombuffer(imageData, dtype=dtype)
+    numpyArray = numpyData.reshape(shape)
+    
+    if operationName == "noise":
+        result = noise_processor(operationParams,numpyArray) 
+ 
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported operation: {operationName}"
+        )
+        
+        
+    
+    resultBytes = result.tobytes()
+    resultInfos = {
+    "shape": result.shape,
+    "dtype": str(result.dtype),
+    "layout": "HWC" if result.ndim == 3 else "HW"
+    }
+        # 5. 创建 HTTP Response
+    response = Response(
+        content=resultBytes,
+        media_type="application/octet-stream",
+        headers={
+            "ResponseImageInfos": json.dumps(resultInfos)
+        }
+    )
+    
+    return response
+
+def noise_processor(operationParams, numpyArray):
+
+    result = numpyArray.copy()
+
+    randomArray = np.random.random(numpyArray.shape)
+
+    result[randomArray < 0.1] = 0
+    result[randomArray > 0.9] = 255
+
+    return result
+
+
 @router.post("/process")
 async def image_processor_api(params:str=Form(...),
                               imageData: bytes = File(...)):
@@ -63,7 +137,13 @@ async def image_processor_api(params:str=Form(...),
         return response
     elif operationName =="binary":
         result = binary_processor(imageInfos,operationParams,imageData);
-        
+    
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported operation: {operationName}"
+        )
+            
         
     
     resultBytes = result.tobytes()
@@ -104,14 +184,7 @@ def binary_processor(imageInfos, operationParams, imageData):
     _, result = cv2.threshold(result, threshold, 255, cv2.THRESH_BINARY)
 
     return result
-def color2gray_processor(imageInfos, operationParams, imageData):
 
-    width = imageInfos["width"]
-    height = imageInfos["height"]
-    channels = imageInfos["channels"]
-    dtype = imageInfos["dtype"]
-
-    # 将二进制数据转换为 NumPy 数组
     
 
 def histogram_processor(imageInfos, operationParams, imageData):

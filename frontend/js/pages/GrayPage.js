@@ -5,6 +5,7 @@ import { StatsPanel } from "../panels/StatsPanel.js";
 import { ThumbnailPanel } from "../panels/ThumbnailPanel.js";
 import { Events } from "../core/Events.js";
 import { MenuEvents } from "../core/MenuEvents.js";
+import { NumpyArray } from "../datatypes/NumpyArray.js";
 
 
 console.log("GRAY PAGE VERSION 20261216 TEST 02");
@@ -36,8 +37,39 @@ export  class GrayPage{
     }
 
 
-    handleNoise() {
+    async handleNoise() {
         console.log("Noise menu selected");
+        const numpyArray = this.workSpace.activeDocument.numpyArray; // 获取当前活动文档的图像数据
+        const operationName = "noise";
+        const operationParams = {};
+        const response = await this.imageProcessor.processNumpyArray(numpyArray,operationName,operationParams);
+        const imageInfos = JSON.parse(
+            response.headers.get("ResponseImageInfos")
+        );
+        const buffer = await response.arrayBuffer();
+        // 3. 根据 dtype 重建 TypedArray
+        let numpyData;
+
+        if (imageInfos.dtype === "uint8") {
+            numpyData = new Uint8Array(buffer);
+        } else if (imageInfos.dtype === "float32") {
+            numpyData = new Float32Array(buffer);
+        } else {
+            throw new Error(`Unsupported dtype: ${imageInfos.dtype}`);
+        }
+
+        // 4. 重建 NumpyArray
+        const resultArray = new NumpyArray(
+            numpyData,
+            imageInfos.shape,
+            imageInfos.dtype,
+            imageInfos.layout
+        );
+        this.workSpace.activeDocument.numpyArray = resultArray;
+        this.workSpace.openDocument(this.workSpace.activeDocument);
+
+        // 10. 重新渲染图像
+        this.processedRenderer.render(this.workSpace.activeDocument);
     }
     
    async handleBinary() {
@@ -50,6 +82,7 @@ export  class GrayPage{
         const imageInfos = JSON.parse(
             response.headers.get("ResponseImageInfos")
         );
+        
 
         // 6. 获取二进制图像数据
         const buffer = await response.arrayBuffer();
