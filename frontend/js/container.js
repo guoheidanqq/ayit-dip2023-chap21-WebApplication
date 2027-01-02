@@ -7,6 +7,9 @@ import { ImageProcessor } from "./processors/ImageProcessor.js";
 import {FilesPage} from "./pages/FilesPage.js";
 import { EventBus } from "./core/EventBus.js";
 import { MenuBar } from "./components/MenuBar.js";
+import { Events } from "./core/Events.js";
+import { MenuEvents } from "./core/MenuEvents.js";
+
 export  function  createApplication(){
 
 
@@ -28,10 +31,29 @@ export  function  createApplication(){
         async start(){
             console.log('Starting application...');
             await menuBar.init();
-            
+            this.bindGlobalMenuEvents();
             this.registerNavLinks();
         },
 
+        async bindGlobalMenuEvents(){
+
+            this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK,(menuName)=>{
+                console.log("Menu item clicked in app: " + menuName);
+                switch(menuName){
+                    case "open":
+                    case "open_samples":
+                        this.showFilesPage();
+                        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
+                        filesPage.loadJS(mainContent);
+                        break;
+                    default:                        
+                        break;
+
+                }
+
+
+            });
+        },
 
 
         

@@ -94,7 +94,7 @@ export  class GrayPage{
         );
 
         // 8. 更新当前活动文档
-        this.workSpace.activeDocument.imageData = resultImageData;
+        this.workSpace.activeDocument.updateImageData(resultImageData);
 
         // 9. 重新打开当前文档
         this.workSpace.openDocument(this.workSpace.activeDocument);
