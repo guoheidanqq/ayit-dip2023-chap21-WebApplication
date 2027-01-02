@@ -9,6 +9,7 @@ import { EventBus } from "./core/EventBus.js";
 import { MenuBar } from "./components/MenuBar.js";
 import { Events } from "./core/Events.js";
 import { MenuEvents } from "./core/MenuEvents.js";
+import { PageDomManager } from "./core/PageManager.js";
 
 export  function  createApplication(){
 
@@ -23,8 +24,14 @@ export  function  createApplication(){
     const workSpace  = new Workspace({eventBus});
     const menuBarDiv = document.getElementById("menuBar");
     const menuBar =  new MenuBar({menuBarDiv,eventBus});
+    const pageDomManager = new PageDomManager();
     let grayPage = null;
     let grayPageDom = null; 
+    let filesPage = null;
+    let filesPageDom = null;
+    
+    let homePage = null;
+    let homePageDom = null;
 
 
     const app = {
@@ -36,6 +43,8 @@ export  function  createApplication(){
             this.bindGlobalMenuEvents();
             this.bindWorkSpaceEvents();
             this.registerNavLinks();
+
+            await this.showHomePage();
         },
 
         async bindWorkSpaceEvents(){
@@ -47,11 +56,6 @@ export  function  createApplication(){
         },
 
         async bindGlobalMenuEvents(){
-
-            
-
-
-
             this.eventBus.addEventListener(Events.MENU_EVENTS.ITEM_CLICK,async (menuName)=>{
                 console.log("Menu item clicked in app: " + menuName);
                 switch(menuName){
@@ -71,11 +75,19 @@ export  function  createApplication(){
 
         
         async showHomePage(){
-            mainContent.innerHTML = `
-            <h1>Hello, DIPWeb!</h1>
-            <p>数字图像处理教学平台</p>
-        `;
-        //canvasArea.hidden = false;
+            if(homePageDom==null){
+                homePageDom =document.createElement("div");
+                homePageDom.id = "homePage";
+                homePageDom.innerHTML = `
+                <h1>Hello, DIPWeb!</h1>
+                <p>数字图像处理教学平台</p>
+            `;
+
+                mainContent.appendChild(homePageDom);
+                pageDomManager.addPageDom(homePageDom.id,homePageDom);
+            }
+            pageDomManager.showPageDom(homePageDom.id);
+
         }
         ,
 
@@ -111,15 +123,18 @@ export  function  createApplication(){
         },
         async  showGrayPage(){
             if(grayPage==null){
-                mainContent.innerHTML = `  `;
-        
+                //mainContent.innerHTML = `  `;
+                grayPageDom =document.createElement("div");
+                grayPageDom.id = "grayPage";
+                grayPageDom.innerHTML =  `  `;
                 const response = await fetch("./api/gray", 
                         { method: "GET",
                             cache: "no-store"});
                 const html = await response.text();
             // mainContent.innerHTML = mainContent.innerHTML +  html;
-                mainContent.insertAdjacentHTML("beforeend", html);
-
+                //mainContent.insertAdjacentHTML("beforeend", html);
+                grayPageDom.insertAdjacentHTML("beforeend",html);
+                mainContent.appendChild(grayPageDom);
                 const originalCanvas = document.getElementById("originalCanvas");
                 const processedCanvas = document.getElementById("processedCanvas");
                 const ctxOriginal = originalCanvas.getContext("2d");
@@ -130,25 +145,38 @@ export  function  createApplication(){
                 //initGrayPage();
                 grayPage = new GrayPage({workSpace,eventBus,imageProcessor,originalCanvas,processedCanvas});
                 grayPage.loadJS(mainContent);
+                pageDomManager.addPageDom(grayPageDom.id,grayPageDom);
+
             }
-            
-            
+            pageDomManager.showPageDom(grayPageDom.id);
        
         }
         ,
         async showFilesPage(){
-            mainContent.innerHTML = `
-            <h1>Files</h1>
-            <p>文件处理</p>
-        `;
-        //canvasArea.hidden = true;
-        const response = await fetch("./api/files", 
-                  { method: "GET",
-                    cache: "no-store"});
-        const html = await response.text(); 
-        mainContent.innerHTML = mainContent.innerHTML +  html;
-        const filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
-        filesPage.loadJS(mainContent);
+            if(filesPage==null){
+                filesPageDom = document.createElement("div");
+                filesPageDom.id = "filesPage";
+                filesPageDom.innerHTML = `
+                                <h1>Files</h1>
+                                <p>文件处理</p>
+                                `;
+
+                    //canvasArea.hidden = true;
+                const response = await fetch("./api/files", 
+                                { method: "GET",
+                                cache: "no-store"});
+                const html = await response.text(); 
+                filesPageDom.innerHTML = filesPageDom.innerHTML +  html;
+                mainContent.appendChild(filesPageDom);
+                filesPage =new FilesPage({workSpace,imageServiceClient,imageProcessor});
+                filesPage.loadJS(mainContent);
+                pageDomManager.addPageDom(filesPageDom.id,filesPageDom);
+
+                }
+                pageDomManager.showPageDom(filesPageDom.id);
+
+
+       
        
         }
         ,
