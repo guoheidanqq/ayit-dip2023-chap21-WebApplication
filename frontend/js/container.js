@@ -23,6 +23,8 @@ export  function  createApplication(){
     const workSpace  = new Workspace({eventBus});
     const menuBarDiv = document.getElementById("menuBar");
     const menuBar =  new MenuBar({menuBarDiv,eventBus});
+    let grayPage = null;
+    let grayPageDom = null; 
 
 
     const app = {
@@ -108,25 +110,29 @@ export  function  createApplication(){
 
         },
         async  showGrayPage(){
-            mainContent.innerHTML = `  `;
+            if(grayPage==null){
+                mainContent.innerHTML = `  `;
         
-        const response = await fetch("./api/gray", 
-                  { method: "GET",
-                    cache: "no-store"});
-        const html = await response.text();
-       // mainContent.innerHTML = mainContent.innerHTML +  html;
-        mainContent.insertAdjacentHTML("beforeend", html);
+                const response = await fetch("./api/gray", 
+                        { method: "GET",
+                            cache: "no-store"});
+                const html = await response.text();
+            // mainContent.innerHTML = mainContent.innerHTML +  html;
+                mainContent.insertAdjacentHTML("beforeend", html);
 
-        const originalCanvas = document.getElementById("originalCanvas");
-        const processedCanvas = document.getElementById("processedCanvas");
-        const ctxOriginal = originalCanvas.getContext("2d");
-        const ctxProcessed = processedCanvas.getContext("2d");
-        const canvasArea = document.getElementById("canvasArea");
-        canvasArea.hidden = false;
+                const originalCanvas = document.getElementById("originalCanvas");
+                const processedCanvas = document.getElementById("processedCanvas");
+                const ctxOriginal = originalCanvas.getContext("2d");
+                const ctxProcessed = processedCanvas.getContext("2d");
+                const canvasArea = document.getElementById("canvasArea");
+                canvasArea.hidden = false;
 
-        //initGrayPage();
-        const grayPage = new GrayPage({workSpace,eventBus,imageProcessor,originalCanvas,processedCanvas});
-        grayPage.loadJS(mainContent);
+                //initGrayPage();
+                grayPage = new GrayPage({workSpace,eventBus,imageProcessor,originalCanvas,processedCanvas});
+                grayPage.loadJS(mainContent);
+            }
+            
+            
        
         }
         ,
