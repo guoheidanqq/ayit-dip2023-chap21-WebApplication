@@ -42,30 +42,9 @@ export  class GrayPage{
         const numpyArray = this.workSpace.activeDocument.numpyArray; // 获取当前活动文档的图像数据
         const operationName = "noise";
         const operationParams = {};
-        const response = await this.imageProcessor.processNumpyArray(numpyArray,operationName,operationParams);
-        const imageInfos = JSON.parse(
-            response.headers.get("ResponseImageInfos")
-        );
-        const buffer = await response.arrayBuffer();
-        // 3. 根据 dtype 重建 TypedArray
-        let numpyData;
-
-        if (imageInfos.dtype === "uint8") {
-            numpyData = new Uint8Array(buffer);
-        } else if (imageInfos.dtype === "float32") {
-            numpyData = new Float32Array(buffer);
-        } else {
-            throw new Error(`Unsupported dtype: ${imageInfos.dtype}`);
-        }
-
-        // 4. 重建 NumpyArray
-        const resultArray = new NumpyArray(
-            numpyData,
-            imageInfos.shape,
-            imageInfos.dtype,
-            imageInfos.layout
-        );
-        this.workSpace.activeDocument.numpyArray = resultArray;
+        const resultArray = await this.imageProcessor.processNumpyArray(numpyArray,operationName,operationParams);
+        
+        this.workSpace.activeDocument.updateNumpyArray(resultArray);
         this.workSpace.openDocument(this.workSpace.activeDocument);
 
         // 10. 重新渲染图像

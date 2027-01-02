@@ -1,4 +1,5 @@
 import { ImageServiceClient } from "../services/ImageServiceClient.js";
+import  { NumpyArray } from "../datatypes/NumpyArray.js";
 
 export  class ImageProcessor{
 
@@ -27,16 +28,31 @@ export  class ImageProcessor{
     async processNumpyArray(numpyArray,operationName,operationParams ={}){
         console.count("ImageProcessor.process");
         const response = await this.imageServiceClient.getResponseNumpyArray(numpyArray,operationName,operationParams);
-        const imageInfo = JSON.parse(
+       
+        const imageInfos = JSON.parse(
             response.headers.get("ResponseImageInfos")
         );
+        const buffer = await response.arrayBuffer();
+        // 3. 根据 dtype 重建 TypedArray
+        let numpyData;
 
-        // 2. 提取二进制数据
-        //const buffer = await response.arrayBuffer();
+        if (imageInfos.dtype === "uint8") {
+            numpyData = new Uint8Array(buffer);
+        } else if (imageInfos.dtype === "float32") {
+            numpyData = new Float32Array(buffer);
+        } else {
+            throw new Error(`Unsupported dtype: ${imageInfos.dtype}`);
+        }
+
+        // 4. 重建 NumpyArray
+        const resultArray = new NumpyArray(
+            numpyData,
+            imageInfos.shape,
+            imageInfos.dtype,
+            imageInfos.layout
+        );
         
-        console.log("Response:", response);
-        
-        return response;
+        return resultArray;
     }
 
 

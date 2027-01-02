@@ -8,6 +8,35 @@ export class ImageDocument extends Document{
 
     }
 
+
+    updateImageData(imageData){
+        this.imageData = imageData;
+        this.numpyArray = NumpyFactory.fromImageData(imageData);
+    }
+
+    updateNumpyArray(numpyArray){
+        this.numpyArray = numpyArray;
+        const { data, shape, dtype, layout } = numpyArray;
+
+        if (layout !== "HWC" || shape[2] !== 3) {
+            throw new Error("Unsupported image layout");
+        }
+    
+        const height = shape[0];
+        const width = shape[1];
+    
+        const rgbaData = new Uint8ClampedArray(width * height * 4);
+    
+        for (let i = 0, j = 0; i < data.length; i += 3, j += 4) {
+            rgbaData[j] = data[i];
+            rgbaData[j + 1] = data[i + 1];
+            rgbaData[j + 2] = data[i + 2];
+            rgbaData[j + 3] = 255;
+        }
+    
+        this.imageData = new ImageData(rgbaData, width, height);
+    }
+
     static async fromFileName(fileName){
          console.log("image document from file name");
           // 1. 读取并解码图片
